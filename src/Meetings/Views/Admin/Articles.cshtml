@@ -1,0 +1,29 @@
+@model List<CultureArticle>
+@{ ViewData["Title"] = "Статьи · админка"; }
+<header class="stack"><h1 class="page-title">Статьи «Культуры»</h1><partial name="_AdminTabs" /></header>
+<div class="row"><a class="btn btn--pink" asp-action="CreateArticle">+ Новая статья</a></div>
+<section class="win">
+    <div class="win__bar">Все статьи: @Model.Count</div>
+    <div class="win__body table-wrap">
+        <table class="stack">
+            <thead><tr><th>Заголовок</th><th>Рубрика</th><th>Страна</th><th>Дата</th><th><span class="sr-only">Действия</span></th></tr></thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td data-l="Заголовок"><a asp-controller="Culture" asp-action="Details" asp-route-id="@a.Id">@a.Title</a></td>
+                        <td data-l="Рубрика">@a.Category</td>
+                        <td data-l="Страна">@(Countries.Find(a.Country)?.Label ?? a.Country)</td>
+                        <td data-l="Дата">@a.CreatedAt.ToString("dd.MM.yyyy")</td>
+                        <td class="stack__actions">
+                            <div class="row">
+                                <a class="btn btn--s" asp-action="EditArticle" asp-route-id="@a.Id">Изменить</a>
+                                <form asp-action="DeleteArticle" asp-route-id="@a.Id" method="post" data-confirm="Удалить статью «@a.Title»?"><button class="btn btn--s btn--danger" type="submit">Удалить</button></form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

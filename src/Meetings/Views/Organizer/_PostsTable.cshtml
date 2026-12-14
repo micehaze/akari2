@@ -1,0 +1,23 @@
+@model List<Post>
+<div class="table-wrap">
+    <table class="stack">
+        <thead><tr><th>Заголовок</th><th>Дата</th><th>Сообщество</th><th><span class="sr-only">Действия</span></th></tr></thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td data-l="Заголовок"><a asp-controller="Post" asp-action="Details" asp-route-id="@p.Id">@p.Title</a>@if (p.IsHidden) { <span class="tag tag--past" title="Скрыто администратором">скрыто</span> }</td>
+                    <td data-l="Дата">@p.CreatedAt.ToString("dd.MM.yyyy")</td>
+                    <td data-l="Сообщество">@(p.CommunityName ?? "Вся платформа")</td>
+                    <td class="stack__actions">
+                        <div class="row">
+                            <a class="btn btn--s" asp-action="EditPost" asp-route-id="@p.Id">Изменить</a>
+                            <form asp-action="DeletePost" asp-route-id="@p.Id" method="post" data-confirm="Удалить публикацию «@p.Title»?"><button class="btn btn--s btn--danger" type="submit">Удалить</button></form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@if (Model.Count == 0) { <div class="empty">Публикаций пока нет.</div> }

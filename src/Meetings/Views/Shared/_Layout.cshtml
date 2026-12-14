@@ -1,0 +1,231 @@
+@inject IConfiguration Config
+@{
+    var site = Config["Site:Name"] ?? "AKARI";
+    var kanji = Config["Site:Kanji"] ?? "灯";
+    var title = ViewData["Title"] as string ?? site;
+    var ctrl = ViewContext.RouteData.Values["controller"] as string;
+    string Active(string c) => ctrl == c ? "capsule is-active" : "capsule";
+    // Нижняя панель на телефоне: «Ещё» подсвечивается для разделов, которые живут в листе.
+    var moreActive = ctrl is "Community" or "Meeting" or "Calendar" or "Culture" or "Search" or "Organizer" or "Account" or "Post" or "Admin";
+    var isOrganizer = User.IsInRole(Roles.Organizer);
+    var isAdmin = User.IsInRole(Roles.Admin);
+    string Tab(bool on) => on ? "tab is-active" : "tab";
+    string? Current(bool on) => on ? "page" : null;
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var country = Context.SelectedCountry();
+    // Ссылка на эту же страницу с другой страной: остальные параметры адреса сохраняются.
+    string CountryUrl(string value)
+    {
+        var query = Context.Request.Query
+            .Where(kv => kv.Key != CountryFilter.QueryKey)
+            .ToDictionary(kv => kv.Key, kv => (string?)kv.Value.ToString());
+        query[CountryFilter.QueryKey] = value;
+        return Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(Context.Request.PathBase + Context.Request.Path, query);
+    }
+}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#0d0d1a" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="manifest" href="~/manifest.json" />
+    <link rel="icon" type="image/png" sizes="32x32" href="~/icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="~/icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="@site" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>@title · @site</title>
+    <meta name="description" content="Сообщества, встречи и культура: аниме, K-pop, J-pop, косплей и азиатская поп-культура." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Sans+JP:wght@500;700;900&family=Pixelify+Sans:wght@400;500;600;700&family=Unbounded:wght@500;700;800;900&display=swap" />
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip" href="#main">К содержимому</a>
+    <div class="wallpaper" aria-hidden="true"></div>
+
+    <header class="topbar">
+        <a class="brand" asp-controller="Home" asp-action="Index"><span class="brand__kanji" aria-hidden="true">@kanji</span>@site</a>
+        <nav class="capsules" id="site-nav" aria-label="Основная навигация">
+            <a class="@Active("Home")" asp-controller="Home" asp-action="Index">Главная</a>
+            <a class="@Active("Fandom")" asp-controller="Fandom" asp-action="Index">Фандом</a>
+            <a class="@Active("Community")" asp-controller="Community" asp-action="Index">Сообщества</a>
+            <a class="@Active("Meeting")" asp-controller="Meeting" asp-action="Index">Афиша</a>
+            <a class="@Active("Calendar")" asp-controller="Calendar" asp-action="Index">Календарь</a>
+            <a class="@Active("Culture")" asp-controller="Culture" asp-action="Index">Культура</a>
+            @if (isOrganizer)
+            {
+                <a class="@Active("Organizer")" asp-controller="Organizer" asp-action="Index">Панель</a>
+            }
+            @if (isAdmin)
+            {
+                <a class="@Active("Admin")" asp-controller="Admin" asp-action="Index">Админка</a>
+            }
+        </nav>
+        @* Кнопки шапки по структуре сайта: «+», «сердце» и личный кабинет. *@
+        <div class="topbar__icons">
+            @if (isOrganizer)
+            {
+                <a class="ibtn ibtn--plus" asp-controller="Organizer" asp-action="CreateEvent" title="Создать мероприятие" aria-label="Создать мероприятие">+</a>
+            }
+            else
+            {
+                <a class="ibtn ibtn--plus" asp-controller="Fandom" asp-action="Index" title="Найти встречу и записаться" aria-label="Найти встречу и записаться">+</a>
+            }
+            <a class="ibtn ibtn--heart @(ctrl == "Favorites" ? "is-active" : "")" asp-controller="Favorites" asp-action="Index" title="Избранное" aria-label="Избранное">♥</a>
+            <a class="ibtn ibtn--lk @(ctrl == "Cabinet" ? "is-active" : "")" asp-controller="Cabinet" asp-action="Index" title="Личный кабинет" aria-label="@(signedIn ? "Личный кабинет: " + User.Identity!.Name : "Личный кабинет")">ЛК</a>
+        </div>
+        <div class="topbar__right">
+            @if (signedIn)
+            {
+                <form asp-controller="Account" asp-action="Logout" method="post"><button class="linkish" type="submit">Выйти</button></form>
+            }
+            else
+            {
+                <a class="btn btn--s btn--ghost" asp-controller="Account" asp-action="Login">Войти</a>
+                <a class="btn btn--s btn--pink" asp-controller="Account" asp-action="Register">Регистрация</a>
+            }
+        </div>
+    </header>
+
+    <div class="countrybar">
+        <nav class="ctry" aria-label="Фильтр по стране">
+            <a class="ctry__chip @(country is null ? "is-on" : "")" href="@CountryUrl(CountryFilter.AllValue)" aria-current="@(country is null ? "true" : "false")">Все страны</a>
+            @foreach (var c in Countries.All)
+            {
+                <a class="ctry__chip @(country == c.Key ? "is-on" : "")" style="--cat:@c.Color" href="@CountryUrl(c.Key)" aria-current="@(country == c.Key ? "true" : "false")">@c.Label <span lang="@c.Lang" class="ctry__native">@c.Native</span></a>
+            }
+        </nav>
+        <form class="sitesearch" asp-controller="Search" asp-action="Index" method="get" role="search">
+            <input type="search" name="q" value="@(ctrl == "Search" ? Context.Request.Query["q"].ToString() : "")" placeholder="Поиск по сообществам, встречам и статьям" aria-label="Поиск по сайту" />
+            <button class="btn btn--s" type="submit">Найти</button>
+        </form>
+    </div>
+
+    <main id="main" class="page">
+        @RenderBody()
+    </main>
+
+    <footer class="footer">
+        <div class="footer__in">
+            <div>
+                <h3>@site @kanji</h3>
+                <p class="faint">Сообщества, встречи и азиатская поп-культура в одном окне.</p>
+            </div>
+            <div>
+                <h3>Разделы</h3>
+                <a asp-controller="Fandom" asp-action="Index">Фандом</a>
+                <a asp-controller="Community" asp-action="Index">Сообщества</a>
+                <a asp-controller="Meeting" asp-action="Index">Мероприятия</a>
+                <a asp-controller="Calendar" asp-action="Index">Календарь</a>
+                <a asp-controller="Culture" asp-action="Index">Культура</a>
+            </div>
+            <div>
+                <h3>Контакты</h3>
+                <a href="mailto:hello@@akari.example">hello@@akari.example</a>
+                <span class="faint">Учебный проект, Московский Политех</span>
+            </div>
+        </div>
+    </footer>
+
+    <div class="taskbar">
+        <button class="taskbar__start" type="button" aria-controls="site-nav" aria-expanded="false">@kanji Пуск</button>
+        <span class="taskbar__task">Сейчас открыто: @title</span>
+        <span class="taskbar__clock" data-clock></span>
+    </div>
+
+    <nav class="tabbar" aria-label="Разделы">
+        <a class="@Tab(ctrl == "Home")" aria-current="@Current(ctrl == "Home")" asp-controller="Home" asp-action="Index">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20h-6v-6H9v6H3z" /></svg><span>Главная</span>
+        </a>
+        <a class="@Tab(ctrl == "Fandom")" aria-current="@Current(ctrl == "Fandom")" asp-controller="Fandom" asp-action="Index">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" /></svg><span>Фандом</span>
+        </a>
+        <a class="@Tab(ctrl == "Favorites")" aria-current="@Current(ctrl == "Favorites")" asp-controller="Favorites" asp-action="Index">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" /></svg><span>Избранное</span>
+        </a>
+        <a class="@Tab(ctrl is "Cabinet" or "Profile")" aria-current="@Current(ctrl is "Cabinet" or "Profile")" asp-controller="Cabinet" asp-action="Index">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20.5c1.4-3.6 4.3-5.4 8-5.4s6.6 1.8 8 5.4" /></svg><span>ЛК</span>
+        </a>
+        <button class="@Tab(moreActive)" type="button" data-open-modal="more-sheet" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" /></svg><span>Ещё</span>
+        </button>
+    </nav>
+
+    <div class="modal modal--sheet" id="more-sheet" role="dialog" aria-modal="true" aria-labelledby="more-title">
+        <div class="win win--peri">
+            <div class="win__bar" id="more-title">Ещё</div>
+            <div class="win__body sheet__body">
+                <a class="sheet__item" asp-controller="Community" asp-action="Index">Сообщества</a>
+                <a class="sheet__item" asp-controller="Meeting" asp-action="Index">Афиша мероприятий</a>
+                <a class="sheet__item" asp-controller="Calendar" asp-action="Index">Календарь</a>
+                <a class="sheet__item" asp-controller="Culture" asp-action="Index">Культура</a>
+                <a class="sheet__item" asp-controller="Search" asp-action="Index">Всё о выбранной стране</a>
+                @if (isOrganizer)
+                {
+                    <a class="sheet__item" asp-controller="Organizer" asp-action="Index">Панель организатора</a>
+                }
+                @if (isAdmin)
+                {
+                    <a class="sheet__item" asp-controller="Admin" asp-action="Index">Админка</a>
+                }
+                @if (signedIn)
+                {
+                    <a class="sheet__item" asp-controller="Account" asp-action="Settings">Настройки аккаунта</a>
+                    <form asp-controller="Account" asp-action="Logout" method="post"><button class="sheet__item sheet__item--btn" type="submit">Выйти</button></form>
+                }
+                else
+                {
+                    <a class="sheet__item" asp-controller="Account" asp-action="Login">Войти</a>
+                    <a class="sheet__item" asp-controller="Account" asp-action="Register">Регистрация</a>
+                }
+                <button class="btn btn--ghost" type="button" data-close-modal>Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+        <div class="win win--pink">
+            <div class="win__bar" id="auth-title">Нужен аккаунт</div>
+            <div class="win__body dialog">
+                <span class="dialog__icon" aria-hidden="true">♥</span>
+                <p>Чтобы записаться на встречу, войдите или создайте аккаунт. Это займёт минуту.</p>
+                <div class="dialog__actions">
+                    <button class="btn btn--ghost btn--s" type="button" data-close-modal>Позже</button>
+                    <a class="btn btn--s" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)">Войти</a>
+                    <a class="btn btn--s btn--pink" asp-controller="Account" asp-action="Register">Создать аккаунт</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div class="win win--pink">
+            <div class="win__bar" id="confirm-title">Предупреждение</div>
+            <div class="win__body dialog">
+                <span class="dialog__icon" aria-hidden="true">⚠</span>
+                <p data-confirm-text></p>
+                <div class="dialog__actions">
+                    <button class="btn btn--ghost btn--s" type="button" data-close-modal>Нет</button>
+                    <button class="btn btn--danger btn--s" type="button" data-confirm-yes>Да, удалить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="af-token" hidden>@Html.AntiForgeryToken()</div>
+    @if (TempData["Ok"] is string ok) { <span data-flash="@ok" data-ok="1" hidden></span> }
+    @if (TempData["Error"] is string err) { <span data-flash="@err" data-ok="0" hidden></span> }
+
+    <script src="~/js/vendor/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

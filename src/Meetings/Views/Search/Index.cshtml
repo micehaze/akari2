@@ -1,0 +1,51 @@
+@model SearchViewModel
+@{
+    var c = Countries.Find(Model.Country);
+    var hasQuery = !string.IsNullOrEmpty(Model.Query);
+    ViewData["Title"] = hasQuery ? $"Поиск: {Model.Query}" : c is not null ? c.Label : "Поиск";
+}
+<header>
+    <h1 class="page-title">@(hasQuery ? $"Поиск: «{Model.Query}»" : c is not null ? c.Label : "Всё на AKARI")</h1>
+    <p class="lede">
+        @if (c is not null)
+        {
+            <text>Материалы о стране @c.Label: </text>
+        }
+        найдено @Model.Total — сообщества, ближайшие встречи и статьи.
+    </p>
+</header>
+
+@if (Model.Total == 0)
+{
+    <div class="win"><div class="win__bar">Поиск завершён</div><div class="empty">Ничего не нашлось. Попробуйте другую страну или другой запрос.</div></div>
+}
+
+@if (Model.Communities.Count > 0)
+{
+    <section aria-labelledby="h-s-communities">
+        <div class="section-head"><h2 id="h-s-communities">Сообщества · @Model.Communities.Count</h2></div>
+        <div class="grid grid--3">
+            @foreach (var x in Model.Communities) { <partial name="_CommunityCard" model="x" /> }
+        </div>
+    </section>
+}
+
+@if (Model.Meetings.Count > 0)
+{
+    <section aria-labelledby="h-s-meetings">
+        <div class="section-head"><h2 id="h-s-meetings">Мероприятия · @Model.Meetings.Count</h2></div>
+        <div class="grid grid--4 grid--posters">
+            @foreach (var x in Model.Meetings) { <partial name="_PosterCard" model="x" /> }
+        </div>
+    </section>
+}
+
+@if (Model.Articles.Count > 0)
+{
+    <section aria-labelledby="h-s-articles">
+        <div class="section-head"><h2 id="h-s-articles">Статьи о культуре · @Model.Articles.Count</h2></div>
+        <div class="grid grid--4 grid--posters">
+            @foreach (var x in Model.Articles) { <partial name="_MagCard" model="x" /> }
+        </div>
+    </section>
+}

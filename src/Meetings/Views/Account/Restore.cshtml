@@ -1,0 +1,13 @@
+@model RestoreViewModel
+@{ ViewData["Title"] = "Восстановление аккаунта"; }
+<div class="auth win win--pink">
+    <div class="win__bar">Аккаунт удалён</div>
+    <div class="win__body stack">
+        <p>Аккаунт <b>@Model.Username</b> удалён @Model.DeletedAt.ToString("d MMMM yyyy").</p>
+        <p class="dim">Его можно восстановить до @Model.RestoreUntil.ToString("d MMMM yyyy"). Профиль, избранное и история встреч вернутся. Записи на будущие встречи, отменённые при удалении, нужно будет сделать заново.</p>
+        <form asp-action="Restore" method="post" class="row">
+            <button class="btn btn--pink" type="submit" name="confirm" value="true">Восстановить аккаунт</button>
+            <button class="btn btn--ghost" type="submit" name="confirm" value="false">Не сейчас</button>
+        </form>
+    </div>
+</div>

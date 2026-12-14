@@ -1,0 +1,19 @@
+@model Community
+@{ var c = Categories.Find(Model.Category); }
+<a class="folder reveal" style="--cat:@c.Color" asp-controller="Community" asp-action="Details" asp-route-id="@Model.Id">
+    <div class="folder__sheet">
+        <div class="grainy">
+            <img src="@Model.CoverImageUrl" alt="" loading="lazy" />
+            <span class="tate folder__kana" lang="ja" aria-hidden="true">@c.Kana</span>
+        </div>
+        <div class="folder__body">
+            <span><span class="tag">@c.Short</span> <span class="faint">@(Countries.Find(Model.Country)?.Label)</span></span>
+            <h3>@Model.Name</h3>
+            <p class="dim">@Model.ShortDescription</p>
+            <div class="folder__meta">
+                <span>♥ @Model.MemberCount в сообществе</span>
+                @if (Model.NextEventDate is DateTime next) { <span>→ @next.ToString("d MMMM")</span> }
+            </div>
+        </div>
+    </div>
+</a>

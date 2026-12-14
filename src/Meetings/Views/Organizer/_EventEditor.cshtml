@@ -1,0 +1,76 @@
+@model MeetingFormViewModel
+@{
+    // Макет пустой карточки: слева поля, справа карточка, которая заполняется по мере ввода.
+    var isNew = Model.Id is null;
+}
+<form asp-controller="Organizer" asp-action="@(isNew ? "CreateEvent" : "EditEvent")" asp-route-id="@Model.Id" method="post"
+      enctype="multipart/form-data" class="editor" data-validate data-editor novalidate>
+    <div class="editor__fields form-grid">
+        <div class="full" asp-validation-summary="ModelOnly"></div>
+        <div class="field full"><label asp-for="Title"></label><input asp-for="Title" data-pv-src="title" /><span asp-validation-for="Title"></span></div>
+        <div class="field full"><label asp-for="Description"></label><textarea asp-for="Description" data-pv-src="desc"></textarea><span asp-validation-for="Description"></span></div>
+        <div class="field">
+            <label asp-for="Category"></label>
+            <select asp-for="Category" data-pv-src="cat">
+                <option value="">Выберите категорию</option>
+                @foreach (var c in Categories.All) { <option value="@c.Key" data-color="@c.Color">@c.Key</option> }
+            </select>
+            <span asp-validation-for="Category"></span>
+        </div>
+        <div class="field">
+            <label asp-for="CommunityId"></label>
+            <select asp-for="CommunityId">
+                <option value="0">Выберите сообщество</option>
+                @foreach (var c in Model.CommunityOptions) { <option value="@c.Id">@c.Name</option> }
+            </select>
+            <span asp-validation-for="CommunityId"></span>
+        </div>
+        <div class="field"><label asp-for="Date"></label><input asp-for="Date" data-pv-src="date" /><span asp-validation-for="Date"></span></div>
+        <div class="field"><label asp-for="Time"></label><input asp-for="Time" type="time" asp-format="{0:hh\:mm}" data-pv-src="time" /><span asp-validation-for="Time"></span></div>
+        <div class="field full"><label asp-for="Location"></label><input asp-for="Location" data-pv-src="place" /><span asp-validation-for="Location"></span></div>
+        <fieldset class="field full tagpicker">
+            <legend class="label">Теги</legend>
+            <div class="chips">
+                @foreach (var t in Model.TagOptions)
+                {
+                    <label class="tagpick"><input type="checkbox" name="TagIds" value="@t.Id" checked="@Model.TagIds.Contains(t.Id)" data-pv-tag="@t.Name" /><span>#@t.Name</span></label>
+                }
+            </div>
+            <label asp-for="NewTags"></label>
+            <input asp-for="NewTags" placeholder="например: караоке, ночь, новичкам" data-pv-src="newtags" />
+            <span class="faint">До 5 новых тегов, каждый от 2 до 30 символов.</span>
+            <span asp-validation-for="NewTags"></span>
+        </fieldset>
+        <div class="field full">
+            <label asp-for="Cover"></label>
+            <input asp-for="Cover" accept="image/jpeg,image/png,image/webp,image/gif" data-pv-src="cover" /><span asp-validation-for="Cover"></span>
+            <span class="faint">JPG, PNG, WEBP или GIF до 5 МБ.@(Model.CurrentCoverUrl is null ? "" : " Оставьте пустым, чтобы сохранить текущую обложку.")</span>
+        </div>
+        <div class="field full"><label asp-for="AdditionalInfo"></label><textarea asp-for="AdditionalInfo" style="min-height:90px"></textarea><span asp-validation-for="AdditionalInfo"></span></div>
+        <div class="row full">
+            <button class="btn btn--pink" type="submit">@(isNew ? "Опубликовать" : "Сохранить")</button>
+            <a class="btn btn--ghost" asp-controller="Organizer" asp-action="Events">Мои мероприятия</a>
+        </div>
+    </div>
+
+    <aside class="editor__preview" aria-label="Макет карточки мероприятия">
+        <p class="pixel faint">Так карточку увидят участники</p>
+        <article class="evcard evcard--preview" data-pv>
+            <div class="evcard__poster @(Model.CurrentCoverUrl is null ? "is-blank" : "")">
+                <img src="@(Model.CurrentCoverUrl ?? "")" alt="" data-pv="cover" hidden="@(Model.CurrentCoverUrl is null)" />
+                <span class="evcard__blank">Постер</span>
+            </div>
+            <div class="evcard__body">
+                <span class="tag" data-pv="cat" data-empty="Категория">@(string.IsNullOrEmpty(Model.Category) ? "Категория" : Categories.Find(Model.Category).Short)</span>
+                <h3 data-pv="title" data-empty="Название мероприятия">@(string.IsNullOrEmpty(Model.Title) ? "Название мероприятия" : Model.Title)</h3>
+                <dl class="evcard__plates">
+                    <div><dt>Дата</dt><dd data-pv="date" data-empty="—">@(Model.Date?.ToString("d MMMM yyyy") ?? "—")</dd></div>
+                    <div><dt>Время</dt><dd data-pv="time" data-empty="—">@(Model.Time is TimeSpan tm ? tm.ToString("hh\\:mm") : "—")</dd></div>
+                    <div class="evcard__place"><dt>Место</dt><dd data-pv="place" data-empty="Где встречаемся">@(string.IsNullOrEmpty(Model.Location) ? "Где встречаемся" : Model.Location)</dd></div>
+                </dl>
+                <p class="evcard__desc" data-pv="desc" data-empty="Описание появится здесь.">@(string.IsNullOrEmpty(Model.Description) ? "Описание появится здесь." : Model.Description)</p>
+                <div class="evcard__tags" data-pv="tags"></div>
+            </div>
+        </article>
+    </aside>
+</form>

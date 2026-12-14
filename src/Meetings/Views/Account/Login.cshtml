@@ -1,0 +1,18 @@
+@model LoginViewModel
+@{ ViewData["Title"] = "Вход"; }
+<div class="auth win win--peri">
+    <div class="win__bar">Вход в систему</div>
+    <div class="win__body">
+        <form asp-action="Login" method="post" class="stack" data-validate novalidate>
+            <div asp-validation-summary="ModelOnly"></div>
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div class="field"><label asp-for="Login"></label><input asp-for="Login" autocomplete="username" /><span asp-validation-for="Login"></span></div>
+            <div class="field"><label asp-for="Password"></label><input asp-for="Password" autocomplete="current-password" /><span asp-validation-for="Password"></span></div>
+            <label class="check"><input asp-for="RememberMe" /> Запомнить меня</label>
+            <button class="btn btn--pink" type="submit">Войти</button>
+            <p class="dim">Нет аккаунта? <a asp-action="Register">Создайте его</a>.</p>
+            <p class="dim">Забыли пароль? <a asp-action="Forgot">Получить ссылку на почту</a> или <a asp-action="Recover">войти по коду</a>.</p>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

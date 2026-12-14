@@ -1,0 +1,22 @@
+@model AdminIndexViewModel
+@{ ViewData["Title"] = "Админка"; var s = Model.Stats; }
+<header class="stack"><h1 class="page-title">Админка</h1><partial name="_AdminTabs" /></header>
+<section class="stats stats--admin">
+    <div class="stat win"><div class="win__body"><b>@s.Users</b><span>пользователей, из них @s.Organizers организаторов</span></div></div>
+    <div class="stat win"><div class="win__body"><b>@s.Communities</b><span>сообществ</span></div></div>
+    <div class="stat win"><div class="win__body"><b>@s.UpcomingMeetings</b><span>ближайших встреч</span></div></div>
+    <div class="stat win"><div class="win__body"><b>@s.Registrations</b><span>записей на встречи</span></div></div>
+    <div class="stat win"><div class="win__body"><b>@s.Favorites</b><span>отметок ♥</span></div></div>
+    <div class="stat win"><div class="win__body"><b>@s.Articles</b><span>статей «Культуры»</span></div></div>
+    <div class="stat win"><div class="win__body"><b>@s.Facts</b><span>фактов дня</span></div></div>
+    <div class="stat win"><div class="win__body"><b>@s.Tags</b><span>тегов</span></div></div>
+</section>
+@if (s.OpenReports > 0)
+{
+    <a class="codebox codebox--warn" asp-action="Reports"><span class="pixel">⚑ Новые жалобы: @s.OpenReports</span><span class="dim">Открыть и разобрать</span></a>
+}
+<section class="grid grid--3">
+    <a class="win admin-tile" asp-action="CreateCommunity"><div class="win__bar">Сообщество</div><div class="win__body"><b>+ Новое сообщество</b><span class="dim">Название, страна, категория, обложка.</span></div></a>
+    <a class="win admin-tile" asp-action="CreateArticle"><div class="win__bar">Культура</div><div class="win__body"><b>+ Новая статья</b><span class="dim">Текст с подзаголовками и картинками.</span></div></a>
+    <a class="win admin-tile" asp-action="CreateFact"><div class="win__bar">Факт дня</div><div class="win__body"><b>+ Новый факт</b><span class="dim">Попадёт в очередь показа на главной.</span></div></a>
+</section>

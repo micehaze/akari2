@@ -1,0 +1,28 @@
+@model FactFormViewModel
+@{
+    var isNew = Model.Id is null;
+    ViewData["Title"] = isNew ? "Новый факт дня" : "Факт дня: правка";
+}
+<header class="stack"><h1 class="page-title">@ViewData["Title"]</h1><partial name="_AdminTabs" /></header>
+<section class="win win--pink">
+    <div class="win__bar">Новое сообщение от системы: факт дня</div>
+    <div class="win__body">
+        <form asp-action="@(isNew ? "CreateFact" : "EditFact")" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="form-grid" data-validate novalidate>
+            <div class="full" asp-validation-summary="ModelOnly"></div>
+            <div class="field full"><label asp-for="Title"></label><input asp-for="Title" /><span asp-validation-for="Title"></span></div>
+            <div class="field full"><label asp-for="Content"></label><textarea asp-for="Content"></textarea><span asp-validation-for="Content"></span></div>
+            <div class="field"><label asp-for="Category"></label><input asp-for="Category" placeholder="например: Япония, язык" /><span asp-validation-for="Category"></span></div>
+            <div class="field">
+                <label asp-for="Image"></label>
+                @if (Model.CurrentImageUrl is not null) { <img class="form-thumb" src="@Model.CurrentImageUrl" alt="Текущая картинка" /> }
+                <input asp-for="Image" accept="image/jpeg,image/png,image/webp,image/gif" /><span asp-validation-for="Image"></span>
+                <span class="faint">Необязательно. До 5 МБ.</span>
+            </div>
+            <div class="row full">
+                <button class="btn btn--pink" type="submit">@(isNew ? "Добавить" : "Сохранить")</button>
+                <a class="btn btn--ghost" asp-action="Facts">Отмена</a>
+            </div>
+        </form>
+    </div>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,23 @@
+@model CultureIndexViewModel
+@{ ViewData["Title"] = "Культура"; }
+<header>
+    <h1 class="page-title">Журнал культуры</h1>
+    <p class="lede">Истории о том, откуда всё это взялось: от храмовых фонарей до подготовки айдолов.</p>
+</header>
+<div class="chips chips--scroll" role="group" aria-label="Разделы журнала">
+    <a class="chip @(string.IsNullOrEmpty(Model.Category) ? "is-on" : "")" asp-action="Index">Все</a>
+    @foreach (var s in Categories.CultureSections)
+    {
+        <a class="chip @(Model.Category == s ? "is-on" : "")" asp-action="Index" asp-route-category="@s">@s</a>
+    }
+</div>
+@if (Model.Articles.Count == 0)
+{
+    <div class="win"><div class="win__bar">Журнал</div><div class="empty">В этом разделе материалы появятся позже.</div></div>
+}
+else
+{
+    <div class="grid grid--4 grid--posters">
+        @foreach (var a in Model.Articles) { <partial name="_MagCard" model="a" /> }
+    </div>
+}

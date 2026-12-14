@@ -1,0 +1,36 @@
+/* AKARI OS design tokens. Источник для переменных Figma: имена совпадают один к одному. */
+:root {
+  color-scheme: dark;
+  /* Поверхности: тёмный графит с холодным сдвигом */
+  --graphite-950: #07070f; --graphite-900: #0d0d1a; --graphite-800: #151528; --graphite-700: #20203a; --graphite-600: #2f2f52;
+  /* Металл */
+  --silver-100: #f4f5fb; --silver-300: #c9cce0; --silver-500: #8d90ad; --silver-700: #55587a;
+  /* Свет */
+  --ice: #9fe8ff; --electric: #2f6bff; --periwinkle: #8f8cff; --lavender: #c3b6ff; --pink: #ff5fa8; --hot: #ff2e88;
+  --mint: #8df0cf; --acid: #e8ff5a; --ember: #ffb347; --paper: #fff4e0;
+  /* Текст */
+  --text: #eef0fb; --text-dim: #b4b7d3; --text-faint: #8d90ad; --on-chrome: #16162a;
+  /* Шрифты */
+  --font-display: 'Unbounded', 'Arial Black', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Golos Text', 'Segoe UI', Roboto, system-ui, sans-serif;
+  --font-pixel: 'Pixelify Sans', 'Courier New', ui-monospace, monospace;
+  --font-jp: 'Noto Sans JP', 'Noto Sans CJK JP', 'Yu Gothic', sans-serif;
+  /* Шкала: 1.25, база 16px */
+  --fs-xs: .78rem; --fs-s: .9rem; --fs-m: 1rem; --fs-l: 1.25rem; --fs-xl: 1.6rem; --fs-2xl: 2.2rem; --fs-3xl: clamp(2.3rem, 5vw, 4.4rem);
+  /* Отступы: шаг 4px */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 72px;
+  /* Материалы */
+  --chrome: linear-gradient(180deg, #fbfcff 0%, #d9dcef 22%, #9a9dbd 50%, #c9cce0 54%, #f0f1fa 100%);
+  --chrome-dark: linear-gradient(180deg, #4a4b70 0%, #2a2a48 48%, #1b1b33 52%, #33345a 100%);
+  --gloss-peri: linear-gradient(180deg, #c4c2ff 0%, #5f5ae8 28%, #5450e0 50%, #4440cc 54%, #7470f0 100%);
+  --gloss-pink: linear-gradient(180deg, #ffb8d8 0%, #d6186f 28%, #c7126a 50%, #ab0d5a 54%, #e0307f 100%);
+  --gloss-ice: linear-gradient(180deg, #e2f9ff 0%, #9fe8ff 46%, #4cbfe8 52%, #c2f1ff 100%);
+  --glass: rgba(21, 21, 40, .78);
+  --edge-light: inset 1px 1px 0 rgba(255,255,255,.65), inset -1px -1px 0 rgba(0,0,0,.45);
+  --glow-peri: 0 0 0 1px rgba(143,140,255,.55), 0 0 26px rgba(143,140,255,.28);
+  --glow-pink: 0 0 0 1px rgba(255,95,168,.6), 0 0 26px rgba(255,95,168,.3);
+  --hard-shadow: 6px 6px 0 rgba(0,0,0,.55);
+  /* Высота нижней панели */
+  --taskbar-h: 44px;
+  --ease-out: cubic-bezier(.2,.9,.3,1.15);
+}

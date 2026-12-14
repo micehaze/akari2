@@ -1,0 +1,41 @@
+@model TicketViewModel
+@{
+    var m = Model.Meeting;
+    var cat = Categories.Find(m.Category);
+    ViewData["Title"] = "Билет: " + m.Title;
+}
+@* Билет: QR-код со ссылкой на отметку входа. Организатор сканирует его камерой телефона. *@
+<div class="eticket" style="--cat:@cat.Color">
+    <div class="eticket__main">
+        <span class="tag">@cat.Short</span>
+        <h1 class="page-title eticket__title">@m.Title</h1>
+        <dl class="eticket__plates">
+            <div><dt>Дата</dt><dd>@m.EventDate.ToString("d MMMM, dddd")</dd></div>
+            <div><dt>Начало</dt><dd>@m.EventDate.ToString("HH:mm")</dd></div>
+            <div class="eticket__wide"><dt>Место</dt><dd>@m.Location</dd></div>
+            <div class="eticket__wide"><dt>Гость</dt><dd>@(User.Identity?.Name)</dd></div>
+        </dl>
+        <div class="row">
+            <a class="btn btn--s btn--ice" href="@Url.Action("Ics", "Meeting", new { id = m.Id })" download>📅 В календарь</a>
+            <a class="btn btn--s btn--ghost" href="@MapLinks.Yandex(m.Location)" target="_blank" rel="noopener">📍 Яндекс Карты</a>
+            <a class="btn btn--s btn--ghost" asp-controller="Meeting" asp-action="Details" asp-route-id="@m.Id">О встрече</a>
+        </div>
+    </div>
+    <div class="eticket__stub">
+        <div class="eticket__qr" data-qr="@Model.CheckInUrl" role="img" aria-label="QR-код билета @Model.Ticket.TicketCode"></div>
+        <b class="eticket__code">@Model.Ticket.TicketCode</b>
+        @if (Model.Ticket.CheckedInAt is DateTime came)
+        {
+            <span class="tag">Вход отмечен @came.ToString("HH:mm")</span>
+        }
+        else
+        {
+            <span class="faint">Покажите код организатору на входе</span>
+        }
+    </div>
+</div>
+<p class="dim"><a asp-action="Index">← В личный кабинет</a></p>
+@section Scripts {
+    <script src="~/lib/qrcode/qrcode.js" asp-append-version="true"></script>
+    <script src="~/js/qr.js" asp-append-version="true"></script>
+}

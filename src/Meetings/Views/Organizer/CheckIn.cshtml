@@ -1,0 +1,51 @@
+@model CheckInViewModel
+@{ ViewData["Title"] = "Вход по билету"; var t = Model.Ticket; }
+<header class="stack"><h1 class="page-title">Вход по билету</h1><partial name="_Tabs" /></header>
+<div class="split">
+    <section class="win win--pink">
+        <div class="win__bar">Проверка билета</div>
+        <div class="win__body stack">
+            <p class="dim">Отсканируйте QR-код гостя камерой телефона: откроется эта страница с его билетом. Или введите код вручную.</p>
+            <form asp-action="CheckIn" method="get" class="row" role="search">
+                <label class="sr-only" for="ticket-code">Код билета</label>
+                <input id="ticket-code" name="code" value="@Model.Code" placeholder="Например, 7F3A91C2DE" maxlength="16" autocomplete="off" style="text-transform:uppercase;flex:1 1 200px" />
+                <button class="btn btn--s" type="submit">Найти</button>
+            </form>
+            @if (Model.Message is string msg)
+            {
+                <div class="codebox @(Model.Success ? "" : "codebox--warn")" role="status"><span>@msg</span></div>
+            }
+            @if (t is not null && Model.Meeting is Meeting m)
+            {
+                <div class="checkin">
+                    <div class="checkin__who">
+                        <img src="@(t.AvatarUrl ?? "/images/avatars/u1.svg")" alt="" />
+                        <div>
+                            <b>@t.Username</b><br />
+                            <span class="dim">@m.Title</span><br />
+                            <span class="faint">@m.EventDate.ToString("d MMMM, HH:mm") · билет @t.TicketCode</span>
+                        </div>
+                    </div>
+                    @if (t.CheckedInAt is DateTime came)
+                    {
+                        <p class="checkin__ok">✓ Пришёл(ла) в @came.ToString("HH:mm")</p>
+                    }
+                    else
+                    {
+                        <form asp-action="CheckIn" method="post">
+                            <input type="hidden" name="code" value="@t.TicketCode" />
+                            <input type="hidden" name="confirm" value="true" />
+                            <button class="btn btn--pink" type="submit">Отметить: пришёл</button>
+                        </form>
+                    }
+                    <a class="btn btn--s btn--ghost" asp-action="Participants" asp-route-id="@m.Id">Все участники</a>
+                </div>
+            }
+        </div>
+    </section>
+    <aside class="stack">
+        <h2>Как это работает</h2>
+        <p class="dim">Каждый, кто записался, видит в личном кабинете билет с QR-кодом. В коде зашита ссылка на эту страницу.</p>
+        <p class="dim">Отметить можно только гостей ваших мероприятий. Отметку можно снять в списке участников.</p>
+    </aside>
+</div>

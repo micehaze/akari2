@@ -1,0 +1,24 @@
+@model List<Meeting>
+<div class="table-wrap">
+    <table class="stack">
+        <thead><tr><th>Название</th><th>Дата</th><th>Сообщество</th><th>Записи</th><th><span class="sr-only">Действия</span></th></tr></thead>
+        <tbody>
+            @foreach (var m in Model)
+            {
+                <tr>
+                    <td data-l="Название"><a asp-controller="Meeting" asp-action="Details" asp-route-id="@m.Id">@m.Title</a>@if (m.IsHidden) { <span class="tag tag--past" title="Скрыто администратором">скрыто</span> }</td>
+                    <td data-l="Дата">@m.EventDate.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td data-l="Сообщество">@m.CommunityName</td>
+                    <td data-l="Записи"><a asp-action="Participants" asp-route-id="@m.Id">♥ @m.RegistrationCount</a></td>
+                    <td class="stack__actions">
+                        <div class="row">
+                            <a class="btn btn--s" asp-action="EditEvent" asp-route-id="@m.Id">Изменить</a>
+                            <form asp-action="DeleteEvent" asp-route-id="@m.Id" method="post" data-confirm="Удалить «@m.Title»? Записи участников удалятся вместе с ним."><button class="btn btn--s btn--danger" type="submit">Удалить</button></form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@if (Model.Count == 0) { <div class="empty">Мероприятий пока нет.</div> }

@@ -1,0 +1,44 @@
+@model Meeting
+@inject IUserMarks Marks
+@{
+    // Кнопки карточки: «+» — записаться (повторное нажатие отменяет), «♥» — в избранное.
+    // Гостю обе кнопки открывают окно входа. На прошедшее мероприятие записаться нельзя.
+    var marks = await Marks.GetAsync();
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var registered = marks.Registered.Contains(Model.Id);
+    var favorite = marks.Favorites.Contains(Model.Id);
+}
+<div class="cardacts" data-meeting="@Model.Id">
+    @if (!Model.IsPast)
+    {
+        if (signedIn)
+        {
+            <form method="post" asp-antiforgery="true" class="js-act" data-act="join"
+                  action="@Url.Action(registered ? "Cancel" : "Register", "Meeting", new { id = Model.Id })"
+                  data-join="@Url.Action("Register", "Meeting", new { id = Model.Id })"
+                  data-leave="@Url.Action("Cancel", "Meeting", new { id = Model.Id })">
+                <button class="cact cact--plus @(registered ? "is-on" : "")" type="submit"
+                        aria-pressed="@(registered ? "true" : "false")"
+                        title="@(registered ? "Вы записаны. Нажмите, чтобы отменить" : "Записаться")"
+                        aria-label="@(registered ? "Отменить запись: " : "Записаться: ")@Model.Title">@(registered ? "✓" : "+")</button>
+            </form>
+        }
+        else
+        {
+            <button class="cact cact--plus" type="button" data-open-modal="auth-modal" title="Записаться" aria-label="Записаться: @Model.Title">+</button>
+        }
+    }
+    @if (signedIn)
+    {
+        <form method="post" asp-antiforgery="true" class="js-act" data-act="fav" action="@Url.Action("Toggle", "Favorites", new { id = Model.Id, returnUrl = Context.Request.Path + Context.Request.QueryString })">
+            <button class="cact cact--heart @(favorite ? "is-on" : "")" type="submit"
+                    aria-pressed="@(favorite ? "true" : "false")"
+                    title="@(favorite ? "Убрать из избранного" : "В избранное")"
+                    aria-label="@(favorite ? "Убрать из избранного: " : "В избранное: ")@Model.Title">♥</button>
+        </form>
+    }
+    else
+    {
+        <button class="cact cact--heart" type="button" data-open-modal="auth-modal" title="В избранное" aria-label="В избранное: @Model.Title">♥</button>
+    }
+</div>

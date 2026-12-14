@@ -1,0 +1,6 @@
+@model CultureArticle
+<a class="mag grainy reveal" asp-controller="Culture" asp-action="Details" asp-route-id="@Model.Id">
+    <img src="@Model.CoverImageUrl" alt="" loading="lazy" />
+    <span class="mag__cat tag">@Model.Category</span>
+    <span class="mag__title"><span>@Model.Title</span></span>
+</a>

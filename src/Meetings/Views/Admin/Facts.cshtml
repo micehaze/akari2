@@ -1,0 +1,29 @@
+@model List<DailyFact>
+@{ ViewData["Title"] = "Факты дня · админка"; }
+<header class="stack"><h1 class="page-title">Факты дня</h1><partial name="_AdminTabs" /></header>
+<div class="row"><a class="btn btn--pink" asp-action="CreateFact">+ Новый факт</a></div>
+<p class="dim">Каждый день на главной показывается один факт. Сначала идут те, что ещё не показывались, затем по кругу.</p>
+<section class="win">
+    <div class="win__bar">Все факты: @Model.Count</div>
+    <div class="win__body table-wrap">
+        <table class="stack">
+            <thead><tr><th>Заголовок</th><th>Тема</th><th>Показан</th><th><span class="sr-only">Действия</span></th></tr></thead>
+            <tbody>
+                @foreach (var f in Model)
+                {
+                    <tr>
+                        <td data-l="Заголовок">@f.Title</td>
+                        <td data-l="Тема">@f.Category</td>
+                        <td data-l="Показан">@(f.DisplayDate?.ToString("dd.MM.yyyy") ?? "ещё нет")</td>
+                        <td class="stack__actions">
+                            <div class="row">
+                                <a class="btn btn--s" asp-action="EditFact" asp-route-id="@f.Id">Изменить</a>
+                                <form asp-action="DeleteFact" asp-route-id="@f.Id" method="post" data-confirm="Удалить факт «@f.Title»?"><button class="btn btn--s btn--danger" type="submit">Удалить</button></form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

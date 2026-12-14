@@ -1,0 +1,8 @@
+@model ChipFilter
+<div class="chips chips--scroll" role="group" aria-label="Фильтр по категориям">
+    <a class="chip @(string.IsNullOrEmpty(Model.Current) ? "is-on" : "")" asp-controller="@Model.Controller" asp-action="Index" asp-route-q="@Model.Search">Все</a>
+    @foreach (var c in Categories.All)
+    {
+        <a class="chip @(Model.Current == c.Key ? "is-on" : "")" style="--cat:@c.Color" asp-controller="@Model.Controller" asp-action="Index" asp-route-category="@c.Key" asp-route-q="@Model.Search">@c.Short</a>
+    }
+</div>

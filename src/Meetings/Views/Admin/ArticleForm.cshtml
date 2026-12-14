@@ -1,0 +1,48 @@
+@model ArticleFormViewModel
+@{
+    var isNew = Model.Id is null;
+    ViewData["Title"] = isNew ? "Новая статья" : "Статья: правка";
+}
+<header class="stack"><h1 class="page-title">@ViewData["Title"]</h1><partial name="_AdminTabs" /></header>
+<section class="win win--peri">
+    <div class="win__bar">Статья журнала «Культура»</div>
+    <div class="win__body">
+        <form asp-action="@(isNew ? "CreateArticle" : "EditArticle")" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="form-grid" data-validate novalidate>
+            <div class="full" asp-validation-summary="ModelOnly"></div>
+            <div class="field full"><label asp-for="Title"></label><input asp-for="Title" /><span asp-validation-for="Title"></span></div>
+            <div class="field">
+                <label asp-for="Category"></label>
+                <select asp-for="Category">
+                    <option value="">Выберите рубрику</option>
+                    @foreach (var c in Categories.CultureSections) { <option value="@c">@c</option> }
+                </select>
+                <span asp-validation-for="Category"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Country"></label>
+                <select asp-for="Country">
+                    <option value="">Выберите страну</option>
+                    @foreach (var c in Countries.All) { <option value="@c.Key">@c.Label</option> }
+                </select>
+                <span asp-validation-for="Country"></span>
+            </div>
+            <div class="field full">
+                <label asp-for="Content"></label>
+                <textarea asp-for="Content" style="min-height:320px"></textarea>
+                <span class="faint">Пустая строка — новый абзац. Строка «## Текст» — подзаголовок. Строка «![подпись](/images/culture/inline-1.svg)» — картинка.</span>
+                <span asp-validation-for="Content"></span>
+            </div>
+            <div class="field full">
+                <label asp-for="Cover"></label>
+                @if (Model.CurrentCoverUrl is not null) { <img class="form-thumb" src="@Model.CurrentCoverUrl" alt="Текущая обложка" /> }
+                <input asp-for="Cover" accept="image/jpeg,image/png,image/webp,image/gif" /><span asp-validation-for="Cover"></span>
+                <span class="faint">JPG, PNG, WEBP или GIF до 5 МБ.@(isNew ? " Без файла будет стандартная обложка." : " Оставьте пустым, чтобы сохранить текущую.")</span>
+            </div>
+            <div class="row full">
+                <button class="btn btn--pink" type="submit">@(isNew ? "Опубликовать" : "Сохранить")</button>
+                <a class="btn btn--ghost" asp-action="Articles">Отмена</a>
+            </div>
+        </form>
+    </div>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

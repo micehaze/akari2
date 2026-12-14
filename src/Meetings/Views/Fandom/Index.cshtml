@@ -1,0 +1,60 @@
+@model FandomViewModel
+@{
+    ViewData["Title"] = "Фандом";
+    var current = Countries.Find(Model.Country);
+}
+<header class="fandom-head">
+    <h1 class="page-title">Фандом</h1>
+    <p class="lede">Выберите страну и тег — ниже появятся встречи, на которые можно записаться прямо с карточки.</p>
+</header>
+
+@* Кнопки-фильтры стран посередине страницы. Выбор сохраняется для всего сайта. *@
+<nav class="fandom-countries" aria-label="Страна">
+    <a class="fbtn @(Model.Country is null ? "is-on" : "")" href="@Url.Action("Index", "Fandom", new { country = CountryFilter.AllValue, tag = Model.TagId })"
+       aria-current="@(Model.Country is null ? "true" : "false")">
+        <span class="fbtn__native">世界</span><span>Все страны</span>
+    </a>
+    @foreach (var c in Countries.All)
+    {
+        <a class="fbtn @(Model.Country == c.Key ? "is-on" : "")" style="--cat:@c.Color" href="@Url.Action("Index", "Fandom", new { country = c.Key, tag = Model.TagId })"
+           aria-current="@(Model.Country == c.Key ? "true" : "false")">
+            <span class="fbtn__native" lang="@c.Lang">@c.Native</span><span>@c.Label</span>
+        </a>
+    }
+</nav>
+
+<section class="fandom-tags" aria-labelledby="h-tags">
+    <h2 id="h-tags" class="pixel">Популярные теги @(current is null ? "" : "· " + current.Label)</h2>
+    <div class="chips">
+        <a class="chip @(Model.TagId is null ? "is-on" : "")" href="@Url.Action("Index", "Fandom")" aria-current="@(Model.TagId is null ? "true" : "false")">Все теги</a>
+        @foreach (var t in Model.Tags)
+        {
+            <a class="chip @(Model.TagId == t.Id ? "is-on" : "")" href="@Url.Action("Index", "Fandom", new { tag = t.Id })"
+               aria-current="@(Model.TagId == t.Id ? "true" : "false")">#@t.Name <small class="chip__n">@t.Count</small></a>
+        }
+        @if (Model.TagId is not null && Model.Tags.All(t => t.Id != Model.TagId))
+        {
+            <a class="chip is-on" href="@Url.Action("Index", "Fandom")">#@Model.TagName</a>
+        }
+    </div>
+</section>
+
+<section aria-labelledby="h-fandom-events">
+    <div class="section-head">
+        <h2 id="h-fandom-events">@(Model.TagName is null ? "Ближайшие встречи" : "Встречи #" + Model.TagName)</h2>
+        <span class="faint pixel">Найдено: @Model.Meetings.Count</span>
+    </div>
+    @if (Model.Meetings.Count == 0)
+    {
+        <div class="win"><div class="win__bar">Пусто</div><div class="win__body empty">
+            <p>По этому фильтру встреч пока нет.</p>
+            <a class="btn btn--s" href="@Url.Action("Index", "Fandom", new { country = CountryFilter.AllValue })">Показать все страны и теги</a>
+        </div></div>
+    }
+    else
+    {
+        <div class="grid grid--4 grid--posters">
+            @foreach (var m in Model.Meetings) { <partial name="_PosterCard" model="m" /> }
+        </div>
+    }
+</section>

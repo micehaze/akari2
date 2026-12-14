@@ -1,0 +1,117 @@
+@model CabinetViewModel
+@{
+    ViewData["Title"] = "Личный кабинет";
+    var u = Model.User;
+}
+<header class="cab-head win win--peri">
+    <div class="win__bar">Личный кабинет: @u.Username</div>
+    <div class="win__body profile-head">
+        <img src="@(u.AvatarUrl ?? "/images/avatars/u1.svg")" alt="" />
+        <div>
+            <h1 class="page-title cab-head__name">@u.Username</h1>
+            <p class="dim">@(u.Bio ?? "Пока ничего о себе не рассказал.")</p>
+            <p class="faint pixel">@Roles.Label(u.Role), с @u.CreatedAt.ToString("d MMMM yyyy")</p>
+            <div class="row">
+                <span class="statpill">Записей: <b>@Model.UpcomingCount</b></span>
+                <a class="statpill statpill--heart" asp-controller="Favorites" asp-action="Index">♥ Избранное: <b data-fav-count>@Model.FavoriteCount</b></a>
+                <a class="btn btn--s" asp-controller="Profile" asp-action="Edit">Редактировать профиль</a>
+                <a class="btn btn--s btn--ghost" asp-controller="Account" asp-action="Settings">Пароль и аккаунт</a>
+            </div>
+        </div>
+    </div>
+</header>
+
+@* Блок «календарь» слева и блок «карточка мероприятия» справа *@
+<div class="cabinet" id="cabinet">
+    <section class="win win--pink cabinet__cal" aria-labelledby="cab-cal-title">
+        <div class="win__bar" id="cab-cal-title">Мой календарь</div>
+        <div class="win__body stack">
+            @if (Model.Tags.Count > 0)
+            {
+                <div class="chips chips--scroll" role="group" aria-label="Теги моих мероприятий">
+                    <button class="chip is-on" type="button" data-cab-tag="" aria-pressed="true">Все</button>
+                    @foreach (var t in Model.Tags)
+                    {
+                        <button class="chip" type="button" data-cab-tag="@t" aria-pressed="false">#@t</button>
+                    }
+                </div>
+            }
+            <div class="cal__head">
+                <button class="btn btn--s" type="button" data-prev aria-label="Предыдущий месяц">←</button>
+                <div class="cal__month" aria-live="polite"></div>
+                <button class="btn btn--s" type="button" data-next aria-label="Следующий месяц">→</button>
+            </div>
+            <div class="cal__grid cal__grid--cab">
+                @foreach (var d in new[] { "Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс" }) { <div class="cal__dow">@d</div> }
+            </div>
+            <p class="cab-legend faint"><i class="mk mk--reg"></i> я записан <i class="mk mk--fav"></i> в избранном <i class="mk mk--past"></i> прошло</p>
+            <div class="cab-day" data-day-list hidden></div>
+            @if (Model.Events.Count == 0)
+            {
+                <p class="dim">Записей пока нет. Нажмите «+» на карточке в <a asp-controller="Fandom" asp-action="Index">Фандоме</a>, и встреча появится здесь.</p>
+            }
+        </div>
+    </section>
+
+    <section class="win cabinet__card" aria-labelledby="cab-card-title">
+        <div class="win__bar" id="cab-card-title">Карточка мероприятия</div>
+        <div class="win__body">
+            <article class="evcard" data-cv-card hidden>
+                <div class="evcard__poster"><img alt="" data-cv="poster" /></div>
+                <div class="evcard__body">
+                    <div class="row" data-cv="badges"></div>
+                    <h3><a href="#" data-cv="title"></a></h3>
+                    <dl class="evcard__plates">
+                        <div><dt>Дата</dt><dd data-cv="date"></dd></div>
+                        <div><dt>Время</dt><dd data-cv="time"></dd></div>
+                        <div class="evcard__place"><dt>Место</dt><dd data-cv="place"></dd></div>
+                    </dl>
+                    <p class="evcard__desc" data-cv="desc"></p>
+                    <div class="evcard__tags" data-cv="tags"></div>
+                    <div class="row">
+                        <a class="btn btn--s btn--pink" href="#" data-cv="link">Открыть мероприятие</a>
+                        <a class="btn btn--s" href="#" data-cv="ticket" hidden>▣ Билет с QR</a>
+                        <a class="btn btn--s btn--ice" href="#" data-cv="ics" download hidden>📅 В календарь</a>
+                        <a class="btn btn--s btn--ghost" href="#" data-cv="map" target="_blank" rel="noopener">📍 Карта</a>
+                    </div>
+                </div>
+            </article>
+            <p class="empty" data-cv-empty>Выберите день с отметкой в календаре, чтобы увидеть карточку.</p>
+        </div>
+    </section>
+</div>
+<script type="application/json" id="cab-data">@Json.Serialize(Model.Events)</script>
+
+@* Блок «панель организатора»: макет для изменения пустой карточки *@
+@if (Model.IsOrganizer && Model.Editor is not null)
+{
+    <section class="win win--peri" aria-labelledby="cab-org-title">
+        <div class="win__bar" id="cab-org-title">Панель организатора: новая карточка</div>
+        <div class="win__body stack">
+            <partial name="~/Views/Organizer/_EventEditor.cshtml" model="Model.Editor" />
+            @if (Model.MyEvents.Count > 0)
+            {
+                <div class="section-head"><h2>Мои мероприятия</h2><a class="btn btn--s btn--ghost" asp-controller="Organizer" asp-action="Index">Вся панель</a></div>
+                <div class="grid grid--4 grid--posters">
+                    @foreach (var m in Model.MyEvents) { <partial name="_PosterCard" model="m" /> }
+                </div>
+            }
+        </div>
+    </section>
+}
+else
+{
+    <section class="win" aria-labelledby="cab-org-hint">
+        <div class="win__bar" id="cab-org-hint">Панель организатора</div>
+        <div class="win__body"><p class="dim">Создавать карточки мероприятий могут аккаунты организаторов. Выберите тип «Организатор» при регистрации или напишите администратору.</p></div>
+    </section>
+}
+
+@section Scripts {
+    <script src="~/js/cabinet.js" asp-append-version="true"></script>
+    @if (Model.IsOrganizer)
+    {
+        <partial name="_ValidationScriptsPartial" />
+        <script src="~/js/editor.js" asp-append-version="true"></script>
+    }
+}

@@ -1,0 +1,24 @@
+@model MeetingCatalogViewModel
+@{ ViewData["Title"] = "Мероприятия"; }
+<header>
+    <h1 class="page-title">Мероприятия</h1>
+    <p class="lede">Встречи, показы, турниры и фестивали. Выбирайте афишу и записывайтесь.</p>
+</header>
+<div class="stack">
+    <form class="searchbar" method="get" asp-action="Index" role="search">
+        <input type="hidden" name="category" value="@Model.Category" />
+        <input type="search" name="q" value="@Model.Search" placeholder="Название, место или сообщество" aria-label="Поиск мероприятий" />
+        <button class="btn" type="submit">Найти</button>
+    </form>
+    @await Html.PartialAsync("_CategoryChips", new ChipFilter(Model.Category, Model.Search, "Meeting"))
+</div>
+@if (Model.Meetings.Count == 0)
+{
+    <div class="win"><div class="win__bar">Поиск завершён</div><div class="empty">Подходящих встреч нет. Загляните в календарь.</div></div>
+}
+else
+{
+    <div class="grid grid--4 grid--posters">
+        @foreach (var m in Model.Meetings) { <partial name="_PosterCard" model="m" /> }
+    </div>
+}

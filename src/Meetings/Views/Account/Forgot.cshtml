@@ -1,0 +1,24 @@
+@model ForgotPasswordViewModel
+@{ ViewData["Title"] = "Забыли пароль"; }
+<div class="auth win win--ice">
+    <div class="win__bar">Сброс пароля по почте</div>
+    <div class="win__body">
+        <form asp-action="Forgot" method="post" class="stack" data-validate novalidate>
+            <p class="dim">Укажите email, с которым вы регистрировались. Мы пришлём ссылку: по ней можно задать новый пароль в течение часа.</p>
+            <div asp-validation-summary="ModelOnly"></div>
+            <div class="field"><label asp-for="Email"></label><input asp-for="Email" autocomplete="email" /><span asp-validation-for="Email"></span></div>
+            <button class="btn btn--pink" type="submit">Прислать ссылку</button>
+            @if (TempData["DevResetLink"] is string dev)
+            {
+                <div class="codebox" role="status">
+                    <span class="pixel">Режим разработки: почта не настроена</span>
+                    <a class="codebox__code" href="@dev">Открыть ссылку сброса</a>
+                    <span class="dim">Письмо сохранено в App_Data/mail. На хостинге с настроенным SMTP эта плашка не появляется.</span>
+                </div>
+            }
+            <p class="dim">Есть код восстановления? <a asp-action="Recover">Войти по коду</a>.</p>
+            <p class="dim"><a asp-action="Login">Вернуться ко входу</a></p>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

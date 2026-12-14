@@ -1,0 +1,42 @@
+@model FavoritesViewModel
+@{ ViewData["Title"] = "Избранное"; }
+<header>
+    <h1 class="page-title">Избранное <span class="heart-ico" aria-hidden="true">♥</span></h1>
+    <p class="lede">Встречи, которые вы отметили сердцем. Нажмите «+» на карточке, чтобы записаться.</p>
+</header>
+
+@if (Model.Upcoming.Count == 0 && Model.Past.Count == 0)
+{
+    <section class="win win--pink">
+        <div class="win__bar">Пока пусто</div>
+        <div class="win__body empty">
+            <p>Здесь появятся встречи, отмеченные ♥. Сердце есть на каждой карточке мероприятия.</p>
+            <a class="btn btn--pink" asp-controller="Fandom" asp-action="Index">Открыть фандом</a>
+        </div>
+    </section>
+}
+else
+{
+    <section aria-labelledby="h-fav-up">
+        <div class="section-head"><h2 id="h-fav-up">Скоро</h2><span class="faint pixel">@Model.Upcoming.Count</span></div>
+        @if (Model.Upcoming.Count == 0)
+        {
+            <p class="dim">Все избранные встречи уже прошли. <a asp-controller="Fandom" asp-action="Index">Найдите новые</a>.</p>
+        }
+        else
+        {
+            <div class="grid grid--4 grid--posters">
+                @foreach (var m in Model.Upcoming) { <partial name="_PosterCard" model="m" /> }
+            </div>
+        }
+    </section>
+    @if (Model.Past.Count > 0)
+    {
+        <section aria-labelledby="h-fav-past">
+            <div class="section-head"><h2 id="h-fav-past">Уже прошли</h2></div>
+            <div class="stack">
+                @foreach (var m in Model.Past) { <partial name="_TicketCard" model="m" /> }
+            </div>
+        </section>
+    }
+}

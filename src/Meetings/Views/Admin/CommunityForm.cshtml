@@ -1,0 +1,44 @@
+@model CommunityFormViewModel
+@{
+    var isNew = Model.Id is null;
+    ViewData["Title"] = isNew ? "Новое сообщество" : "Сообщество: правка";
+}
+<header class="stack"><h1 class="page-title">@ViewData["Title"]</h1><partial name="_AdminTabs" /></header>
+<section class="win win--peri">
+    <div class="win__bar">Карточка сообщества</div>
+    <div class="win__body">
+        <form asp-action="@(isNew ? "CreateCommunity" : "EditCommunity")" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="form-grid" data-validate novalidate>
+            <div class="full" asp-validation-summary="ModelOnly"></div>
+            <div class="field full"><label asp-for="Name"></label><input asp-for="Name" /><span asp-validation-for="Name"></span></div>
+            <div class="field">
+                <label asp-for="Category"></label>
+                <select asp-for="Category">
+                    <option value="">Выберите категорию</option>
+                    @foreach (var c in Categories.All) { <option value="@c.Key">@c.Key</option> }
+                </select>
+                <span asp-validation-for="Category"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Country"></label>
+                <select asp-for="Country">
+                    <option value="">Выберите страну</option>
+                    @foreach (var c in Countries.All) { <option value="@c.Key">@c.Label</option> }
+                </select>
+                <span asp-validation-for="Country"></span>
+            </div>
+            <div class="field full"><label asp-for="ShortDescription"></label><textarea asp-for="ShortDescription" style="min-height:80px"></textarea><span asp-validation-for="ShortDescription"></span></div>
+            <div class="field full"><label asp-for="Description"></label><textarea asp-for="Description"></textarea><span asp-validation-for="Description"></span></div>
+            <div class="field full">
+                <label asp-for="Cover"></label>
+                @if (Model.CurrentCoverUrl is not null) { <img class="form-thumb" src="@Model.CurrentCoverUrl" alt="Текущая обложка" /> }
+                <input asp-for="Cover" accept="image/jpeg,image/png,image/webp,image/gif" /><span asp-validation-for="Cover"></span>
+                <span class="faint">JPG, PNG, WEBP или GIF до 5 МБ.@(isNew ? " Без файла будет стандартная обложка." : " Оставьте пустым, чтобы сохранить текущую.")</span>
+            </div>
+            <div class="row full">
+                <button class="btn btn--pink" type="submit">@(isNew ? "Создать" : "Сохранить")</button>
+                <a class="btn btn--ghost" asp-action="Communities">Отмена</a>
+            </div>
+        </form>
+    </div>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

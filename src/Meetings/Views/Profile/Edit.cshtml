@@ -1,0 +1,22 @@
+@model ProfileEditViewModel
+@{ ViewData["Title"] = "Редактирование профиля"; }
+<div class="auth win win--peri">
+    <div class="win__bar">Редактирование профиля</div>
+    <div class="win__body">
+        <form asp-action="Edit" method="post" enctype="multipart/form-data" class="stack" data-validate novalidate>
+            <div asp-validation-summary="ModelOnly"></div>
+            <div class="field"><label asp-for="Username"></label><input asp-for="Username" /><span asp-validation-for="Username"></span></div>
+            <div class="field"><label asp-for="Bio"></label><textarea asp-for="Bio"></textarea><span asp-validation-for="Bio"></span></div>
+            <div class="field">
+                <label asp-for="Avatar"></label>
+                @if (!string.IsNullOrEmpty(Model.CurrentAvatarUrl)) { <img src="@Model.CurrentAvatarUrl" alt="Текущий аватар" width="72" height="72" /> }
+                <input asp-for="Avatar" accept="image/jpeg,image/png,image/webp,image/gif" /><span asp-validation-for="Avatar"></span>
+            </div>
+            <div class="row">
+                <button class="btn btn--pink" type="submit">Сохранить</button>
+                <a class="btn btn--ghost" asp-action="Index">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

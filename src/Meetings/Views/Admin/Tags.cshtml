@@ -1,0 +1,31 @@
+@model List<Tag>
+@{ ViewData["Title"] = "Теги · админка"; }
+<header class="stack"><h1 class="page-title">Теги</h1><partial name="_AdminTabs" /></header>
+<section class="win win--peri">
+    <div class="win__bar">Новый тег</div>
+    <div class="win__body">
+        <form asp-action="CreateTag" method="post" class="row">
+            <label class="sr-only" for="tag-name">Название тега</label>
+            <input id="tag-name" name="name" maxlength="30" placeholder="например: караоке" required />
+            <button class="btn btn--pink" type="submit">Добавить</button>
+        </form>
+        <p class="faint">Организаторы тоже могут добавлять теги прямо в форме мероприятия.</p>
+    </div>
+</section>
+<section class="win">
+    <div class="win__bar">Все теги: @Model.Count</div>
+    <div class="win__body">
+        <div class="chips">
+            @foreach (var t in Model)
+            {
+                <span class="chip chip--admin">
+                    <a href="@Url.Action("Index", "Fandom", new { tag = t.Id })">#@t.Name</a>
+                    <small class="chip__n">@t.Count</small>
+                    <form asp-action="DeleteTag" asp-route-id="@t.Id" method="post" data-confirm="Удалить тег «@t.Name»? Он снимется со всех мероприятий.">
+                        <button class="chip__x" type="submit" aria-label="Удалить тег @t.Name">×</button>
+                    </form>
+                </span>
+            }
+        </div>
+    </div>
+</section>

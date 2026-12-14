@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+*.user
+src/Meetings/wwwroot/uploads/*
+!src/Meetings/wwwroot/uploads/.gitkeep
+src/Meetings/App_Data/keys/*.xml
+src/Meetings/appsettings.Production.json
+src/Meetings/App_Data/mail/
+TestResults/

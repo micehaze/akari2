@@ -1,0 +1,136 @@
+@model HomeViewModel
+@inject IConfiguration Config
+@{
+    ViewData["Title"] = "Главная";
+    var site = Config["Site:Name"] ?? "AKARI";
+    var posters = Model.LanternPosters;
+}
+<section class="hero" id="lantern-hero" aria-label="Афиши ближайших мероприятий">
+    <div class="hero__glow" aria-hidden="true"></div>
+    <div class="lantern-head" aria-hidden="true"><partial name="_LanternHead" /></div>
+    <div class="hero__scene">
+        <div class="pole-3d" aria-hidden="true"></div>
+        @for (var i = 0; i < posters.Count; i++)
+        {
+            var m = posters[i];
+            <a class="lp" data-slot="@i" asp-controller="Meeting" asp-action="Details" asp-route-id="@m.Id">
+                <img src="@m.CoverImageUrl" alt="" />
+                <span class="lp__date">@m.EventDate.ToString("dd.MM")</span>
+                @if (m.Tags.Count > 0) { <span class="lp__tag">#@m.Tags[0].Name</span> }
+                <span class="lp__cap">@m.Title</span>
+                <span class="lp__shade"></span>
+            </a>
+        }
+        @if (posters.Count > 0)
+        {
+            @* Декоративные афиши только заполняют столб и исчезают после заставки. *@
+            for (var i = 0; i < 16; i++)
+            {
+                <div class="lp is-decor" data-slot="decor" aria-hidden="true">
+                    <img src="@posters[i % posters.Count].CoverImageUrl" alt="" />
+                    <span class="lp__shade"></span>
+                </div>
+            }
+        }
+    </div>
+    @if (Model.Tags.Count > 0)
+    {
+        @* Облако рекомендованных тегов вокруг фонаря: ведёт на «Фандом» с фильтром по тегу. *@
+        <nav class="tagcloud" aria-label="Рекомендованные теги">
+            @for (var i = 0; i < Model.Tags.Count; i++)
+            {
+                var t = Model.Tags[i];
+                <a class="tagcloud__tag" data-spot="@i" style="--d:@(i * 70)ms" href="@Url.Action("Index", "Fandom", new { tag = t.Id })">#@t.Name <small>@t.Count</small></a>
+            }
+        </nav>
+    }
+    <button class="hero__lamp" type="button" aria-label="Зажечь фонарь: искры">
+        <svg viewBox="0 0 64 80" aria-hidden="true">
+            <defs><radialGradient id="lamp-paper" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#fff6d6" /><stop offset=".45" stop-color="#ffb347" /><stop offset="1" stop-color="#ff2e6e" /></radialGradient></defs>
+            <path d="M32 2v8" stroke="#ffc53d" stroke-width="3" stroke-linecap="round" />
+            <path d="M32 10C25 19 14 23 4 24c3 3 6 4 10 4h36c4 0 7-1 10-4-10-1-21-5-28-14Z" fill="#55587a" stroke="#0d0d1a" stroke-width="1.5" />
+            <rect x="13" y="28" width="38" height="34" rx="5" fill="url(#lamp-paper)" stroke="#20203a" stroke-width="2.5" />
+            <path d="M26 28v34M38 28v34M13 45h38" stroke="#7a1a3a" stroke-width="1.5" opacity=".55" />
+            <path d="M18 62h28l-4 7H22Z" fill="#55587a" stroke="#0d0d1a" stroke-width="1.5" />
+        </svg>
+    </button>
+    <canvas class="hero__sparks" aria-hidden="true"></canvas>
+    <div class="hero__window win win--peri">
+        <div class="win__bar">Добро пожаловать в @site OS</div>
+        <div class="win__body">
+            <h1 class="hero__title">@site</h1>
+            <p class="hero__sub">Здесь фанаты аниме, K-pop, J-pop и косплея находят свою компанию и встречаются вживую.</p>
+            <div class="row">
+                <a class="btn btn--pink" asp-controller="Fandom" asp-action="Index">Открыть фандом</a>
+                <a class="btn btn--ice" asp-controller="Calendar" asp-action="Index">Календарь встреч</a>
+            </div>
+            @if (Model.Tags.Count > 0)
+            {
+                <div class="hero__tags" aria-label="Рекомендованные теги">
+                    @foreach (var t in Model.Tags.Take(8))
+                    {
+                        <a class="chip" href="@Url.Action("Index", "Fandom", new { tag = t.Id })">#@t.Name</a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+    <button class="btn btn--s btn--ghost hero__skip" type="button">Пропустить</button>
+    <button class="btn btn--s btn--ghost hero__replay" type="button">Закрутить ещё раз</button>
+</section>
+
+<section aria-labelledby="h-communities">
+    <div class="section-head">
+        <h2 id="h-communities">Сообщества</h2>
+        <a class="btn btn--s btn--ghost" asp-controller="Community" asp-action="Index">Все сообщества</a>
+    </div>
+    <div class="grid grid--3">
+        @foreach (var c in Model.Communities) { <partial name="_CommunityCard" model="c" /> }
+    </div>
+</section>
+
+<section class="split">
+    <div>
+        <div class="section-head">
+            <h2>Ближайшие встречи</h2>
+            <a class="btn btn--s btn--ghost" asp-controller="Meeting" asp-action="Index">Все мероприятия</a>
+        </div>
+        <div class="stack">
+            @foreach (var m in Model.Upcoming) { <partial name="_TicketCard" model="m" /> }
+        </div>
+    </div>
+    <div>
+        <div class="section-head"><h2>Из жизни клубов</h2></div>
+        <div class="stack">
+            @foreach (var p in Model.Highlights) { <partial name="_PostNote" model="p" /> }
+        </div>
+    </div>
+</section>
+
+@if (Model.Fact is DailyFact fact)
+{
+    <section class="win win--pink fact-win reveal" aria-labelledby="fact-title">
+        <div class="win__bar">Новое сообщение от системы: факт дня</div>
+        <div class="win__body">
+            <div class="fact-win__bubble" aria-hidden="true">♥</div>
+            <div>
+                <h3 id="fact-title">@fact.Title</h3>
+                <p>@fact.Content</p>
+                <span class="tag">@fact.Category</span>
+                <span class="faint">@(fact.DisplayDate?.ToString("d MMMM yyyy"))</span>
+            </div>
+        </div>
+    </section>
+}
+
+<section aria-labelledby="h-culture">
+    <div class="section-head">
+        <h2 id="h-culture">Исследуйте культуру</h2>
+        <a class="btn btn--s btn--ghost" asp-controller="Culture" asp-action="Index">Весь журнал</a>
+    </div>
+    <div class="grid grid--4 grid--posters">
+        @foreach (var a in Model.Articles) { <partial name="_MagCard" model="a" /> }
+    </div>
+</section>
+
+@section Scripts { <script src="~/js/lantern.js" asp-append-version="true"></script> }

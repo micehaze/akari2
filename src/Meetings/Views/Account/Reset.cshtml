@@ -1,0 +1,17 @@
+@model ResetPasswordViewModel
+@{ ViewData["Title"] = "Новый пароль"; }
+<div class="auth win win--ice">
+    <div class="win__bar">Новый пароль</div>
+    <div class="win__body">
+        <form asp-action="Reset" method="post" class="stack" data-validate novalidate>
+            <input type="hidden" asp-for="UserId" />
+            <input type="hidden" asp-for="Token" />
+            <p class="dim">Придумайте новый пароль: не короче 8 символов. После этого ссылка перестанет работать.</p>
+            <div asp-validation-summary="ModelOnly"></div>
+            <div class="field"><label asp-for="NewPassword"></label><input asp-for="NewPassword" autocomplete="new-password" /><span asp-validation-for="NewPassword"></span></div>
+            <div class="field"><label asp-for="ConfirmPassword"></label><input asp-for="ConfirmPassword" autocomplete="new-password" /><span asp-validation-for="ConfirmPassword"></span></div>
+            <button class="btn btn--pink" type="submit">Сохранить пароль</button>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,41 @@
+@model CalendarViewModel
+@{ ViewData["Title"] = "Календарь"; }
+<header>
+    <h1 class="page-title">Календарь</h1>
+    <p class="lede">Все встречи всех сообществ. Цвет показывает направление.</p>
+</header>
+<div class="split" id="calendar" data-endpoint="@Url.Action("Events", "Calendar")">
+    <section class="win win--peri">
+        <div class="win__bar">Календарь встреч</div>
+        <div class="win__body stack">
+            <div class="chips chips--scroll" role="group" aria-label="Фильтр по категориям">
+                <button class="chip is-on" type="button" data-cat="" aria-pressed="true">Все</button>
+                @foreach (var c in Categories.All)
+                {
+                    <button class="chip" style="--cat:@c.Color" type="button" data-cat="@c.Key" aria-pressed="false">@c.Short</button>
+                }
+            </div>
+            <div class="cal__head">
+                <button class="btn btn--s" type="button" data-prev aria-label="Предыдущий месяц">←</button>
+                <div>
+                    <div class="cal__month" aria-live="polite"></div>
+                </div>
+                <span class="row">
+                    <button class="btn btn--s btn--ghost" type="button" data-today>Сегодня</button>
+                    <button class="btn btn--s" type="button" data-next aria-label="Следующий месяц">→</button>
+                </span>
+            </div>
+            <div class="cal__grid">
+                @foreach (var d in new[] { "Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс" }) { <div class="cal__dow">@d</div> }
+            </div>
+            <div class="cal__state" role="status"></div>
+            <div class="cal__pick" aria-live="polite"><span class="dim" data-pick-label></span><button class="btn btn--s btn--ghost" type="button" data-pick-all>Весь месяц</button></div>
+            <div class="cal__agenda"></div>
+        </div>
+    </section>
+    <aside class="stack">
+        <h2>Скоро</h2>
+        @foreach (var m in Model.Upcoming) { <partial name="_TicketCard" model="m" /> }
+    </aside>
+</div>
+@section Scripts { <script src="~/js/calendar.js" asp-append-version="true"></script> }

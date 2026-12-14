@@ -1,0 +1,17 @@
+@model Post
+@{ ViewData["Title"] = Model.Title; }
+<article class="win win--peri" style="max-width:820px;margin-inline:auto;width:100%">
+    <div class="win__bar">Публикация</div>
+    <div class="win__body stack">
+        @if (Model.IsHidden) { <div class="codebox codebox--warn" role="status"><span class="pixel">Скрыто модератором</span><span class="dim">Публикацию видите только вы и администратор.</span></div> }
+        <h1 class="page-title" style="font-size:var(--fs-2xl)">@Model.Title</h1>
+        <p class="faint">
+            @Model.AuthorName, @Model.CreatedAt.ToString("d MMMM yyyy")
+            @if (Model.UpdatedAt is DateTime u) { <text>(обновлено @u.ToString("d MMMM"))</text> }
+            @if (Model.CommunityId is int cid) { <text>· <a asp-controller="Community" asp-action="Details" asp-route-id="@cid">@Model.CommunityName</a></text> }
+        </p>
+        @if (!string.IsNullOrEmpty(Model.ImageUrl)) { <div class="grainy post-image"><img src="@Model.ImageUrl" alt="" /></div> }
+        @foreach (var part in Model.Content.Split("\n\n")) { <p>@part</p> }
+        <partial name="_ReportButton" model="(ReportTargets.Post, Model.Id)" />
+    </div>
+</article>

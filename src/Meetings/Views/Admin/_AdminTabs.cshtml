@@ -1,0 +1,11 @@
+@{ var act = ViewContext.RouteData.Values["action"] as string; string T(params string[] a) => a.Contains(act) ? "capsule is-active" : "capsule"; }
+<nav class="tabs" aria-label="Разделы админки">
+    <a class="@T("Index")" asp-action="Index">Сводка</a>
+    <a class="@T("Communities", "CreateCommunity", "EditCommunity")" asp-action="Communities">Сообщества</a>
+    <a class="@T("Articles", "CreateArticle", "EditArticle")" asp-action="Articles">Статьи «Культуры»</a>
+    <a class="@T("Facts", "CreateFact", "EditFact")" asp-action="Facts">Факты дня</a>
+    <a class="@T("Tags")" asp-action="Tags">Теги</a>
+    <a class="@T("Users")" asp-action="Users">Пользователи</a>
+    <a class="@T("Reports")" asp-action="Reports">Жалобы</a>
+    <a class="@T("Moderation")" asp-action="Moderation">Модерация</a>
+</nav>

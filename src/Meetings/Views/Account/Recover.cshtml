@@ -1,0 +1,19 @@
+@model RecoverViewModel
+@{ ViewData["Title"] = "Восстановление пароля"; }
+<div class="auth win win--ice">
+    <div class="win__bar">Восстановление пароля</div>
+    <div class="win__body">
+        <form asp-action="Recover" method="post" class="stack" data-validate novalidate>
+            <p class="dim">Введите логин и код восстановления, который вы создали в настройках аккаунта, затем новый пароль.</p>
+            <div asp-validation-summary="ModelOnly"></div>
+            <div class="field"><label asp-for="Login"></label><input asp-for="Login" autocomplete="username" /><span asp-validation-for="Login"></span></div>
+            <div class="field"><label asp-for="Code"></label><input asp-for="Code" autocomplete="one-time-code" placeholder="XXXX-XXXX-XXXX" /><span asp-validation-for="Code"></span></div>
+            <div class="field"><label asp-for="NewPassword"></label><input asp-for="NewPassword" autocomplete="new-password" /><span asp-validation-for="NewPassword"></span></div>
+            <div class="field"><label asp-for="ConfirmPassword"></label><input asp-for="ConfirmPassword" autocomplete="new-password" /><span asp-validation-for="ConfirmPassword"></span></div>
+            <button class="btn btn--pink" type="submit">Задать новый пароль</button>
+            <p class="dim">Нет кода? <a asp-action="Forgot">Получите ссылку на почту</a> или напишите администратору.</p>
+            <p class="dim"><a asp-action="Login">Вернуться ко входу</a></p>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

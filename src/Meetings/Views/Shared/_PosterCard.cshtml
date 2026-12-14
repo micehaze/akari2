@@ -1,0 +1,17 @@
+@model Meeting
+@{ var c = Categories.Find(Model.Category); }
+<div class="cardbox reveal">
+    <a class="poster grainy" style="--cat:@c.Color" asp-controller="Meeting" asp-action="Details" asp-route-id="@Model.Id">
+        <img src="@Model.CoverImageUrl" alt="" loading="lazy" />
+        <span class="poster__cap">
+            <span class="tag">@c.Short</span>
+            <b>@Model.Title</b>
+            <span class="faint">@Model.EventDate.ToString("d MMMM, HH:mm")</span>
+            @if (Model.Tags.Count > 0)
+            {
+                <span class="poster__tags">@foreach (var t in Model.Tags.Take(3)) { <i>#@t.Name</i> }</span>
+            }
+        </span>
+    </a>
+    <partial name="_CardActions" model="Model" />
+</div>

@@ -1,0 +1,24 @@
+@model CommunityCatalogViewModel
+@{ ViewData["Title"] = "Сообщества"; }
+<header>
+    <h1 class="page-title">Сообщества</h1>
+    <p class="lede">Выберите папку и загляните внутрь: у каждой компании свой формат и свои встречи.</p>
+</header>
+<div class="stack">
+    <form class="searchbar" method="get" asp-action="Index" role="search">
+        <input type="hidden" name="category" value="@Model.Category" />
+        <input type="search" name="q" value="@Model.Search" placeholder="Поиск по названию" aria-label="Поиск сообществ" />
+        <button class="btn" type="submit">Найти</button>
+    </form>
+    @await Html.PartialAsync("_CategoryChips", new ChipFilter(Model.Category, Model.Search, "Community"))
+</div>
+@if (Model.Communities.Count == 0)
+{
+    <div class="win"><div class="win__bar">Поиск завершён</div><div class="empty">Ничего не нашлось. Попробуйте другой запрос.</div></div>
+}
+else
+{
+    <div class="grid grid--3">
+        @foreach (var c in Model.Communities) { <partial name="_CommunityCard" model="c" /> }
+    </div>
+}

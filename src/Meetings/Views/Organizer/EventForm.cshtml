@@ -1,0 +1,16 @@
+@model MeetingFormViewModel
+@{
+    var isNew = Model.Id is null;
+    ViewData["Title"] = isNew ? "Новое мероприятие" : "Редактирование мероприятия";
+}
+<header class="stack"><h1 class="page-title">@ViewData["Title"]</h1><partial name="_Tabs" /></header>
+<section class="win win--peri">
+    <div class="win__bar">Мастер мероприятия</div>
+    <div class="win__body">
+        <partial name="_EventEditor" model="Model" />
+    </div>
+</section>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/editor.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,9 @@
+@{ var act = ViewContext.RouteData.Values["action"] as string; string T(string a) => act == a ? "capsule is-active" : "capsule"; }
+<nav class="tabs" aria-label="Панель организатора">
+    <a class="@T("Index")" asp-action="Index">Dashboard</a>
+    <a class="@T("Events")" asp-action="Events">Мои мероприятия</a>
+    <a class="@T("Posts")" asp-action="Posts">Мои публикации</a>
+    <a class="@T("CreateEvent")" asp-action="CreateEvent">Новое мероприятие</a>
+    <a class="@T("CreatePost")" asp-action="CreatePost">Новая публикация</a>
+    <a class="@T("CheckIn")" asp-action="CheckIn">Вход по QR</a>
+</nav>

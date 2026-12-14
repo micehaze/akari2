@@ -1,0 +1,29 @@
+@model List<Community>
+@{ ViewData["Title"] = "Сообщества · админка"; }
+<header class="stack"><h1 class="page-title">Сообщества</h1><partial name="_AdminTabs" /></header>
+<div class="row"><a class="btn btn--pink" asp-action="CreateCommunity">+ Новое сообщество</a></div>
+<section class="win">
+    <div class="win__bar">Все сообщества: @Model.Count</div>
+    <div class="win__body table-wrap">
+        <table class="stack">
+            <thead><tr><th>Название</th><th>Страна</th><th>Категория</th><th>Участники</th><th><span class="sr-only">Действия</span></th></tr></thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td data-l="Название"><a asp-controller="Community" asp-action="Details" asp-route-id="@c.Id">@c.Name</a></td>
+                        <td data-l="Страна">@(Countries.Find(c.Country)?.Label ?? c.Country)</td>
+                        <td data-l="Категория">@c.Category</td>
+                        <td data-l="Участники">@c.MemberCount</td>
+                        <td class="stack__actions">
+                            <div class="row">
+                                <a class="btn btn--s" asp-action="EditCommunity" asp-route-id="@c.Id">Изменить</a>
+                                <form asp-action="DeleteCommunity" asp-route-id="@c.Id" method="post" data-confirm="Удалить сообщество «@c.Name»? Его галерея удалится."><button class="btn btn--s btn--danger" type="submit">Удалить</button></form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

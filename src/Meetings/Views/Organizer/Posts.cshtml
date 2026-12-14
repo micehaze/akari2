@@ -1,0 +1,4 @@
+@model List<Post>
+@{ ViewData["Title"] = "Мои публикации"; }
+<header class="stack"><h1 class="page-title">Мои публикации</h1><partial name="_Tabs" /></header>
+<section class="win win--ice"><div class="win__bar">Всего: @Model.Count</div><div class="win__body"><partial name="_PostsTable" model="Model" /></div></section>

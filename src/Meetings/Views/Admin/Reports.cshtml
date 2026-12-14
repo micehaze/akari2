@@ -1,0 +1,58 @@
+@model AdminReportsViewModel
+@{ ViewData["Title"] = "Жалобы · админка"; }
+<header class="stack"><h1 class="page-title">Жалобы</h1><partial name="_AdminTabs" /></header>
+<nav class="chips" aria-label="Фильтр жалоб">
+    <a class="chip @(Model.OpenOnly ? "is-on" : "")" asp-action="Reports">Новые</a>
+    <a class="chip @(Model.OpenOnly ? "" : "is-on")" asp-action="Reports" asp-route-all="true">Все</a>
+</nav>
+<section class="win win--pink">
+    <div class="win__bar">@(Model.OpenOnly ? "Ждут решения" : "Все жалобы"): @Model.Reports.Count</div>
+    <div class="win__body table-wrap">
+        <table class="stack">
+            <thead><tr><th>Что</th><th>Причина</th><th>От кого</th><th>Статус</th><th>Решение</th></tr></thead>
+            <tbody>
+                @foreach (var r in Model.Reports)
+                {
+                    <tr>
+                        <td data-l="Что">
+                            <span class="tag">@ReportTargets.Label(r.TargetType)</span>
+                            @if (!r.TargetExists) { <span class="faint">уже удалено</span> }
+                            else
+                            {
+                                <span>@r.TargetTitle</span>
+                                if (r.TargetHidden) { <span class="tag tag--past">скрыто</span> }
+                            }
+                        </td>
+                        <td data-l="Причина">@r.Reason</td>
+                        <td data-l="От кого">@r.ReporterName<br /><span class="faint">@r.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span></td>
+                        <td data-l="Статус">@(r.Status switch { ReportStatus.Open => "новая", ReportStatus.Resolved => "решена", _ => "отклонена" })</td>
+                        <td class="stack__actions">
+                            @if (r.Status == ReportStatus.Open)
+                            {
+                                <div class="row">
+                                    @if (r.TargetExists)
+                                    {
+                                        <form asp-action="ResolveReport" asp-route-id="@r.Id" method="post">
+                                            <input type="hidden" name="decision" value="@(r.TargetHidden ? "show" : "hide")" />
+                                            <button class="btn btn--s" type="submit">@(r.TargetHidden ? "Вернуть" : "Скрыть")</button>
+                                        </form>
+                                        <form asp-action="ResolveReport" asp-route-id="@r.Id" method="post" data-confirm="Удалить навсегда? Это нельзя отменить.">
+                                            <input type="hidden" name="decision" value="delete" />
+                                            <button class="btn btn--s btn--pink" type="submit">Удалить</button>
+                                        </form>
+                                    }
+                                    <form asp-action="ResolveReport" asp-route-id="@r.Id" method="post">
+                                        <input type="hidden" name="decision" value="dismiss" />
+                                        <button class="btn btn--s btn--ghost" type="submit">Отклонить</button>
+                                    </form>
+                                </div>
+                            }
+                            else { <span class="faint">@(r.ResolvedAt?.ToString("dd.MM.yyyy"))</span> }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (Model.Reports.Count == 0) { <div class="empty">@(Model.OpenOnly ? "Новых жалоб нет." : "Жалоб пока не было.")</div> }
+    </div>
+</section>

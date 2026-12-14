@@ -1,0 +1,26 @@
+@model (string Type, int Id)
+@{
+    // Кнопка «Пожаловаться»: гостю открывает окно входа, пользователю — короткую форму с причиной.
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var back = Context.Request.Path + Context.Request.QueryString;
+}
+@if (!signedIn)
+{
+    <button class="report__open" type="button" data-open-modal="auth-modal">⚑ Пожаловаться</button>
+}
+else
+{
+    <details class="report">
+        <summary class="report__open">⚑ Пожаловаться</summary>
+        <form class="report__form" method="post" asp-antiforgery="true" action="@Url.Action("Create", "Report")">
+            <input type="hidden" name="targetType" value="@Model.Type" />
+            <input type="hidden" name="targetId" value="@Model.Id" />
+            <input type="hidden" name="returnUrl" value="@back" />
+            <label class="field">
+                <span class="label">Что не так?</span>
+                <textarea name="reason" rows="2" maxlength="500" required placeholder="Например: спам, оскорбления, ложная информация"></textarea>
+            </label>
+            <button class="btn btn--s btn--pink" type="submit">Отправить жалобу</button>
+        </form>
+    </details>
+}

@@ -1,0 +1,212 @@
+@model MeetingDetailsViewModel
+@{
+    var m = Model.Meeting;
+    var cat = Categories.Find(m.Category);
+    ViewData["Title"] = m.Title;
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var country = Countries.Find(m.Country);
+    var mine = Model.MyReview;
+}
+@* Страница карточки по структуре сайта: сверху широкий постер, ниже описание, справа плашки даты и места. *@
+@if (m.IsHidden)
+{
+    <div class="codebox codebox--warn" role="status"><span class="pixel">Скрыто модератором</span><span class="dim">Мероприятие видите только вы и администратор. Его нет в Афише, Фандоме и календаре.</span></div>
+}
+<article class="evpage" style="--cat:@cat.Color">
+    <div class="evpage__banner grainy">
+        <img src="@m.CoverImageUrl" alt="" />
+        <div class="evpage__head">
+            <span class="tag">@cat.Short</span>
+            <h1 class="page-title">@m.Title</h1>
+            @if (m.Tags.Count > 0)
+            {
+                <div class="chips">
+                    @foreach (var t in m.Tags) { <a class="chip chip--mini" href="@Url.Action("Index", "Fandom", new { tag = t.Id })">#@t.Name</a> }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="evpage__grid">
+        <div class="stack">
+            <section class="win">
+                <div class="win__bar">Описание</div>
+                <div class="win__body">
+                    @foreach (var part in m.Description.Split("\n\n")) { <p>@part</p> }
+                    @if (!string.IsNullOrEmpty(m.AdditionalInfo)) { <p class="dim">@m.AdditionalInfo</p> }
+                </div>
+            </section>
+            <section class="win">
+                <div class="win__bar">Организатор</div>
+                <div class="win__body organizer">
+                    @if (!string.IsNullOrEmpty(m.OrganizerAvatarUrl)) { <img src="@m.OrganizerAvatarUrl" alt="" /> }
+                    <div><b>@m.OrganizerName</b><br /><span class="dim">@m.OrganizerBio</span></div>
+                </div>
+            </section>
+
+            @if (m.IsPast)
+            {
+                <section class="win win--ice" id="memories">
+                    <div class="win__bar">Как это было</div>
+                    <div class="win__body stack">
+                        <div class="memories__sum">
+                            @if (Model.AverageRating is double avg)
+                            {
+                                <span class="stars" style="--rate:@avg.ToString(System.Globalization.CultureInfo.InvariantCulture)" aria-hidden="true">★★★★★</span>
+                                <b>@avg.ToString("0.0")</b>
+                                <span class="dim">· отзывов: @Model.Reviews.Count · фото: @Model.Photos.Count</span>
+                            }
+                            else
+                            {
+                                <span class="dim">Отзывов пока нет. Фото: @Model.Photos.Count</span>
+                            }
+                        </div>
+
+                        @if (Model.Photos.Count > 0)
+                        {
+                            <div class="memgrid">
+                                @foreach (var p in Model.Photos)
+                                {
+                                    <figure class="memgrid__item">
+                                        <a href="@p.ImageUrl" target="_blank" rel="noopener"><img src="@p.ImageUrl" alt="@(p.Caption ?? "Фото со встречи")" loading="lazy" /></a>
+                                        <figcaption>
+                                            <span>@(p.Caption ?? "")</span>
+                                            <span class="faint">@p.Username</span>
+                                            <partial name="_ReportButton" model="(ReportTargets.Photo, p.Id)" />
+                                        </figcaption>
+                                    </figure>
+                                }
+                            </div>
+                        }
+
+                        @foreach (var r in Model.Reviews)
+                        {
+                            <div class="review">
+                                <div class="review__head">
+                                    <b>@r.Username</b>
+                                    <span class="stars stars--s" style="--rate:@r.Rating" aria-label="Оценка @r.Rating из 5">★★★★★</span>
+                                    <span class="faint">@r.CreatedAt.ToString("d MMMM yyyy")</span>
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(r.Text)) { <p>@r.Text</p> }
+                                <partial name="_ReportButton" model="(ReportTargets.Review, r.Id)" />
+                            </div>
+                        }
+
+                        @if (Model.CanShare)
+                        {
+                            <div class="memories__forms">
+                                <form method="post" asp-action="AddReview" asp-route-id="@m.Id" class="stack">
+                                    <h3>@(mine is null ? "Ваш отзыв" : "Изменить отзыв")</h3>
+                                    <fieldset class="rate">
+                                        <legend class="label">Оценка</legend>
+                                        @for (var i = 5; i >= 1; i--)
+                                        {
+                                            var on = (mine?.Rating ?? 5) == i;
+                                            <input type="radio" id="rate-@i" name="rating" value="@i" checked="@on" />
+                                            <label for="rate-@i" title="@i из 5">★</label>
+                                        }
+                                    </fieldset>
+                                    <label class="field">
+                                        <span class="label">Пара слов о встрече</span>
+                                        <textarea name="text" rows="3" minlength="3" maxlength="1000" required>@(mine?.Text)</textarea>
+                                    </label>
+                                    <button class="btn btn--s btn--pink" type="submit">Сохранить отзыв</button>
+                                </form>
+                                <form method="post" asp-action="AddPhoto" asp-route-id="@m.Id" enctype="multipart/form-data" class="stack">
+                                    <h3>Добавить фото</h3>
+                                    <label class="field">
+                                        <span class="label">Файл JPG, PNG или WEBP до 5 МБ</span>
+                                        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required />
+                                    </label>
+                                    <label class="field">
+                                        <span class="label">Подпись</span>
+                                        <input type="text" name="caption" maxlength="200" />
+                                    </label>
+                                    <button class="btn btn--s" type="submit">Загрузить</button>
+                                </form>
+                            </div>
+                        }
+                        else if (signedIn)
+                        {
+                            <p class="dim">Отзыв и фото могут оставить те, кто был записан на встречу.</p>
+                        }
+                    </div>
+                </section>
+            }
+        </div>
+
+        <aside class="stack evpage__side">
+            <div class="plate plate--date">
+                <span class="plate__k">Дата</span>
+                <span class="plate__big">@m.EventDate.ToString("dd")</span>
+                <span class="plate__v">@m.EventDate.ToString("MMMM yyyy, dddd")</span>
+            </div>
+            <div class="plate plate--time">
+                <span class="plate__k">Начало</span>
+                <span class="plate__big">@m.EventDate.ToString("HH:mm")</span>
+            </div>
+            <div class="plate plate--place">
+                <span class="plate__k">Место</span>
+                <span class="plate__v">@m.Location</span>
+                <a class="plate__map" href="@MapLinks.Yandex(m.Location)" target="_blank" rel="noopener">📍 Открыть на Яндекс Картах</a>
+                <span class="plate__sub">
+                    @if (country is not null) { <a href="@Url.Action("Index", "Fandom", new { country = m.Country })">@country.Label</a><text> · </text> }
+                    <a asp-controller="Community" asp-action="Details" asp-route-id="@m.CommunityId">@m.CommunityName</a>
+                </span>
+            </div>
+
+            <section class="win win--pink">
+                <div class="win__bar">Запись</div>
+                <div class="win__body signup">
+                    <div class="signup__count">♥ <span data-count>@m.RegistrationCount</span> записались</div>
+                    @if (m.IsPast)
+                    {
+                        <p class="dim">Мероприятие завершилось.</p>
+                    }
+                    else if (!signedIn)
+                    {
+                        <button class="btn btn--pink" type="button" data-open-modal="auth-modal">+ Записаться</button>
+                    }
+                    else
+                    {
+                        <form class="js-signup" asp-action="Register" asp-route-id="@m.Id" method="post" data-state="out" hidden="@Model.IsRegistered">
+                            <button class="btn btn--pink" type="submit">+ Записаться</button>
+                        </form>
+                        <form class="js-signup" asp-action="Cancel" asp-route-id="@m.Id" method="post" data-state="in" hidden="@(!Model.IsRegistered)">
+                            <p class="pixel">Вы записаны ✓</p>
+                            <button class="btn btn--ghost" type="submit">Отменить запись</button>
+                        </form>
+                    }
+                    <div class="cardacts cardacts--inline" data-meeting="@m.Id">
+                        @if (signedIn)
+                        {
+                            <form method="post" asp-antiforgery="true" class="js-act" data-act="fav" action="@Url.Action("Toggle", "Favorites", new { id = m.Id, returnUrl = Context.Request.Path.ToString() })">
+                                <button class="cact cact--heart @(Model.IsFavorite ? "is-on" : "")" type="submit" aria-pressed="@(Model.IsFavorite ? "true" : "false")"
+                                        title="@(Model.IsFavorite ? "Убрать из избранного" : "В избранное")">♥</button>
+                            </form>
+                            <span class="dim">В избранное</span>
+                        }
+                        else
+                        {
+                            <button class="cact cact--heart" type="button" data-open-modal="auth-modal" title="В избранное">♥</button>
+                            <span class="dim">В избранное</span>
+                        }
+                    </div>
+                    @if (!m.IsPast)
+                    {
+                        <a class="btn btn--s btn--ice" href="@Url.Action("Ics", "Meeting", new { id = m.Id })" download>📅 Добавить в календарь</a>
+                        <span class="faint">Файл .ics: напомнит за день и за час</span>
+                    }
+                    @if (Model.IsOwner)
+                    {
+                        <div class="row">
+                            <a class="btn btn--s" asp-controller="Organizer" asp-action="EditEvent" asp-route-id="@m.Id">Редактировать</a>
+                            <a class="btn btn--s btn--ice" asp-controller="Organizer" asp-action="Participants" asp-route-id="@m.Id">Участники</a>
+                        </div>
+                    }
+                </div>
+            </section>
+            <partial name="_ReportButton" model="(ReportTargets.Meeting, m.Id)" />
+        </aside>
+    </div>
+</article>

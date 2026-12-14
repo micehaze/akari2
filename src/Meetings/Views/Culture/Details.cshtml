@@ -1,0 +1,38 @@
+@model CultureDetailsViewModel
+@{ var a = Model.Article; ViewData["Title"] = a.Title; }
+<article class="split">
+    <div class="stack">
+        <header>
+            <span class="tag">@a.Category</span> <span class="tag" style="--cat:@(Countries.Find(a.Country)?.Color)">@(Countries.Find(a.Country)?.Label)</span>
+            <h1 class="page-title">@a.Title</h1>
+        </header>
+        <div class="prose">
+            @foreach (var b in Model.Blocks)
+            {
+                switch (b.Kind)
+                {
+                    case ArticleBlockKind.Heading:
+                        <h2>@b.Text</h2>
+                        break;
+                    case ArticleBlockKind.Image:
+                        <figure><div class="grainy"><img src="@b.Url" alt="@b.Text" loading="lazy" /></div><figcaption>@b.Text</figcaption></figure>
+                        break;
+                    default:
+                        <p>@b.Text</p>
+                        break;
+                }
+            }
+        </div>
+    </div>
+    <aside class="stack">
+        <div class="mag grainy"><img src="@a.CoverImageUrl" alt="" /></div>
+        <h2>Читать дальше</h2>
+        @foreach (var r in Model.Related)
+        {
+            <a class="ticket" style="--cat:var(--lavender)" asp-action="Details" asp-route-id="@r.Id">
+                <span class="ticket__stub"><span class="ticket__day">灯</span></span>
+                <span class="ticket__main"><h3>@r.Title</h3><span class="faint">@r.Category</span></span>
+            </a>
+        }
+    </aside>
+</article>

@@ -1,0 +1,34 @@
+@model ParticipantsViewModel
+@{ ViewData["Title"] = "Участники"; var came = Model.Participants.Count(p => p.CheckedInAt is not null); }
+<header class="stack"><h1 class="page-title">@Model.Meeting.Title</h1><partial name="_Tabs" /></header>
+<section class="win win--pink">
+    <div class="win__bar">Записались: @Model.Participants.Count · пришли: <span data-came>@came</span></div>
+    <div class="win__body table-wrap">
+        <p class="row"><a class="btn btn--s btn--ice" asp-action="CheckIn">▣ Проверить билет по QR</a></p>
+        <table class="stack">
+            <thead><tr><th>Пользователь</th><th>Email</th><th>Дата записи</th><th>Билет</th><th>Пришёл</th></tr></thead>
+            <tbody>
+                @foreach (var r in Model.Participants)
+                {
+                    var present = r.CheckedInAt is not null;
+                    <tr>
+                        <td data-l="Пользователь">@r.Username</td>
+                        <td data-l="Email">@r.Email</td>
+                        <td data-l="Дата записи">@r.RegistrationDate.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td data-l="Билет"><code>@r.TicketCode</code></td>
+                        <td data-l="Пришёл">
+                            <form asp-action="ToggleCheckIn" asp-route-id="@Model.Meeting.Id" method="post" class="js-checkin">
+                                <input type="hidden" name="registrationId" value="@r.Id" />
+                                <input type="hidden" name="present" value="@(present ? "false" : "true")" />
+                                <button class="cact cact--plus @(present ? "is-on" : "")" type="submit" aria-pressed="@(present ? "true" : "false")"
+                                        title="@(present ? "Снять отметку" : "Отметить: пришёл")" aria-label="Пришёл: @r.Username">@(present ? "✓" : "·")</button>
+                                <span class="faint" data-time>@(r.CheckedInAt?.ToString("HH:mm"))</span>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (Model.Participants.Count == 0) { <div class="empty">Пока никто не записался.</div> }
+    </div>
+</section>

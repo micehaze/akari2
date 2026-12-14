@@ -1,0 +1,10 @@
+@model Post
+<a class="note reveal" asp-controller="Post" asp-action="Details" asp-route-id="@Model.Id">
+    <div class="note__img grainy">
+        @if (!string.IsNullOrEmpty(Model.ImageUrl)) { <img src="@Model.ImageUrl" alt="" loading="lazy" /> }
+    </div>
+    <div>
+        <h3>@Model.Title</h3>
+        <span class="faint">@(Model.CommunityName ?? "Вся платформа"), @Model.CreatedAt.ToString("d MMMM")</span>
+    </div>
+</a>

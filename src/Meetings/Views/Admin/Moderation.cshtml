@@ -1,0 +1,83 @@
+@model AdminMeetingsViewModel
+@{ ViewData["Title"] = "Модерация · админка"; }
+<header class="stack"><h1 class="page-title">Модерация</h1><partial name="_AdminTabs" /></header>
+<p class="dim">Скрытое мероприятие или публикация пропадает из Афиши, Фандома, календаря и поиска, но остаётся у автора с пометкой «скрыто». Удаление необратимо.</p>
+<form asp-action="Moderation" method="get" class="row" role="search">
+    <label class="sr-only" for="mod-q">Поиск</label>
+    <input id="mod-q" name="q" value="@Model.Search" placeholder="Название или автор" />
+    <button class="btn btn--s" type="submit">Найти</button>
+</form>
+<section class="win win--peri">
+    <div class="win__bar">Мероприятия: @Model.Meetings.Count</div>
+    <div class="win__body table-wrap">
+        <table class="stack">
+            <thead><tr><th>Название</th><th>Дата</th><th>Организатор</th><th>Действия</th></tr></thead>
+            <tbody>
+                @foreach (var m in Model.Meetings)
+                {
+                    <tr>
+                        <td data-l="Название"><a asp-controller="Meeting" asp-action="Details" asp-route-id="@m.Id">@m.Title</a>@if (m.IsHidden) { <span class="tag tag--past">скрыто</span> }</td>
+                        <td data-l="Дата">@m.EventDate.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td data-l="Организатор">@m.OrganizerName</td>
+                        <td class="stack__actions">
+                            <div class="row">
+                                <form asp-action="Moderate" method="post">
+                                    <input type="hidden" name="type" value="@ReportTargets.Meeting" />
+                                    <input type="hidden" name="id" value="@m.Id" />
+                                    <input type="hidden" name="q" value="@Model.Search" />
+                                    <input type="hidden" name="decision" value="@(m.IsHidden ? "show" : "hide")" />
+                                    <button class="btn btn--s" type="submit">@(m.IsHidden ? "Вернуть" : "Скрыть")</button>
+                                </form>
+                                <form asp-action="Moderate" method="post" data-confirm="Удалить мероприятие «@m.Title» вместе с записями? Это нельзя отменить.">
+                                    <input type="hidden" name="type" value="@ReportTargets.Meeting" />
+                                    <input type="hidden" name="id" value="@m.Id" />
+                                    <input type="hidden" name="q" value="@Model.Search" />
+                                    <input type="hidden" name="decision" value="delete" />
+                                    <button class="btn btn--s btn--pink" type="submit">Удалить</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (Model.Meetings.Count == 0) { <div class="empty">Ничего не найдено.</div> }
+    </div>
+</section>
+<section class="win">
+    <div class="win__bar">Публикации: @Model.Posts.Count</div>
+    <div class="win__body table-wrap">
+        <table class="stack">
+            <thead><tr><th>Заголовок</th><th>Дата</th><th>Автор</th><th>Действия</th></tr></thead>
+            <tbody>
+                @foreach (var p in Model.Posts)
+                {
+                    <tr>
+                        <td data-l="Заголовок"><a asp-controller="Post" asp-action="Details" asp-route-id="@p.Id">@p.Title</a>@if (p.IsHidden) { <span class="tag tag--past">скрыто</span> }</td>
+                        <td data-l="Дата">@p.CreatedAt.ToString("dd.MM.yyyy")</td>
+                        <td data-l="Автор">@p.AuthorName</td>
+                        <td class="stack__actions">
+                            <div class="row">
+                                <form asp-action="Moderate" method="post">
+                                    <input type="hidden" name="type" value="@ReportTargets.Post" />
+                                    <input type="hidden" name="id" value="@p.Id" />
+                                    <input type="hidden" name="q" value="@Model.Search" />
+                                    <input type="hidden" name="decision" value="@(p.IsHidden ? "show" : "hide")" />
+                                    <button class="btn btn--s" type="submit">@(p.IsHidden ? "Вернуть" : "Скрыть")</button>
+                                </form>
+                                <form asp-action="Moderate" method="post" data-confirm="Удалить публикацию «@p.Title»? Это нельзя отменить.">
+                                    <input type="hidden" name="type" value="@ReportTargets.Post" />
+                                    <input type="hidden" name="id" value="@p.Id" />
+                                    <input type="hidden" name="q" value="@Model.Search" />
+                                    <input type="hidden" name="decision" value="delete" />
+                                    <button class="btn btn--s btn--pink" type="submit">Удалить</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (Model.Posts.Count == 0) { <div class="empty">Ничего не найдено.</div> }
+    </div>
+</section>

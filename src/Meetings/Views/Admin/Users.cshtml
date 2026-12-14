@@ -1,0 +1,57 @@
+@model AdminUsersViewModel
+@{ ViewData["Title"] = "Пользователи · админка"; var me = User.GetId(); }
+<header class="stack"><h1 class="page-title">Пользователи</h1><partial name="_AdminTabs" /></header>
+@if (TempData["TempPassword"] is string temp)
+{
+    <div class="codebox" role="status">
+        <span class="pixel">Временный пароль выдан</span>
+        <b class="codebox__code">@temp</b>
+        <span class="dim">Передайте его пользователю. Он войдёт с ним и сменит пароль в «Пароль и аккаунт». Больше этот пароль не покажется.</span>
+    </div>
+}
+<form asp-action="Users" method="get" class="row" role="search">
+    <label class="sr-only" for="user-q">Поиск пользователя</label>
+    <input id="user-q" name="q" value="@Model.Search" placeholder="username или email" />
+    <button class="btn btn--s" type="submit">Найти</button>
+</form>
+<section class="win">
+    <div class="win__bar">Найдено: @Model.Users.Count</div>
+    <div class="win__body table-wrap">
+        <table class="stack">
+            <thead><tr><th>Username</th><th>Email</th><th>С нами</th><th>Статус</th><th>Роль</th></tr></thead>
+            <tbody>
+                @foreach (var u in Model.Users)
+                {
+                    <tr>
+                        <td data-l="Username">@u.Username</td>
+                        <td data-l="Email">@u.Email</td>
+                        <td data-l="С нами">@u.CreatedAt.ToString("dd.MM.yyyy")</td>
+                        <td data-l="Статус">@(u.IsDeleted ? "удалён " + u.DeletedAt?.ToString("dd.MM.yyyy") : "активен")</td>
+                        <td class="stack__actions">
+                            @if (u.Id == me)
+                            {
+                                <span class="pixel">@Roles.Label(u.Role) (вы)</span>
+                            }
+                            else
+                            {
+                                <form asp-action="SetRole" asp-route-id="@u.Id" method="post" class="row">
+                                    <label class="sr-only" for="role-@u.Id">Роль @u.Username</label>
+                                    <select id="role-@u.Id" name="role">
+                                        @foreach (var r in Roles.All)
+                                        {
+                                            <option value="@r" selected="@(r == u.Role)">@Roles.Label(r)</option>
+                                        }
+                                    </select>
+                                    <button class="btn btn--s" type="submit">Сохранить</button>
+                                </form>
+                                <form asp-action="ResetPassword" asp-route-id="@u.Id" method="post" data-confirm="Выдать @u.Username временный пароль? Старый пароль перестанет работать.">
+                                    <button class="btn btn--s btn--ghost" type="submit">Сбросить пароль</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

@@ -1,0 +1,117 @@
+@model CommunityDetailsViewModel
+@{
+    var c = Model.Community;
+    var cat = Categories.Find(c.Category);
+    ViewData["Title"] = c.Name;
+}
+<header class="cover" style="--cat:@cat.Color">
+    <div class="cover__art grainy"><img src="@c.CoverImageUrl" alt="" /></div>
+    <span class="tate cover__tate" lang="ja" aria-hidden="true">@cat.Kana</span>
+    <div class="cover__text">
+        <span class="tag">@cat.Short</span> <span class="tag" style="--cat:@(Countries.Find(c.Country)?.Color)">@(Countries.Find(c.Country)?.Label)</span>
+        <h1 class="page-title">@c.Name</h1>
+        <p class="lede">@c.ShortDescription</p>
+    </div>
+</header>
+
+<div class="split">
+    <div class="stack">
+        <section class="win win--peri">
+            <div class="win__bar">О сообществе</div>
+            <div class="win__body">
+                @foreach (var part in c.Description.Split("\n\n")) { <p>@part</p> }
+                <p class="faint pixel">♥ @c.MemberCount в сообществе</p>
+            </div>
+        </section>
+
+        <section class="win" aria-labelledby="h-gallery">
+            <div class="win__bar" id="h-gallery">Галерея: @Model.Images.Count объектов</div>
+            <div class="win__body stack">
+                <div class="gallery">
+                    @foreach (var img in Model.Images)
+                    {
+                        <button class="grainy" type="button" data-shot="@img.ImageUrl" data-caption="@img.Caption" aria-label="Открыть фото: @(img.Caption ?? c.Name)">
+                            <img src="@img.ImageUrl" alt="@img.Caption" loading="lazy" />
+                        </button>
+                    }
+                </div>
+                @if (Model.CanAddPhotos)
+                {
+                    <form asp-action="AddPhoto" asp-route-id="@c.Id" method="post" enctype="multipart/form-data" class="row">
+                        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Файл фотографии" required style="flex:1 1 220px" />
+                        <input type="text" name="caption" maxlength="200" placeholder="Подпись" aria-label="Подпись" style="flex:1 1 180px" />
+                        <button class="btn btn--s btn--ice" type="submit">Добавить фото</button>
+                    </form>
+                }
+            </div>
+        </section>
+
+        @if (Model.Memories.Count > 0 || Model.Reviews.Count > 0)
+        {
+            <section class="win win--ice" aria-labelledby="h-history">
+                <div class="win__bar" id="h-history">История сообщества</div>
+                <div class="win__body stack">
+                    @if (Model.Memories.Count > 0)
+                    {
+                        <div class="memgrid">
+                            @foreach (var p in Model.Memories)
+                            {
+                                <figure class="memgrid__item">
+                                    <a href="@Url.Action("Details", "Meeting", new { id = p.MeetingId })#memories"><img src="@p.ImageUrl" alt="@(p.Caption ?? "Фото со встречи")" loading="lazy" /></a>
+                                    <figcaption><span>@p.MeetingTitle</span><span class="faint">@p.CreatedAt.ToString("d MMM yyyy")</span></figcaption>
+                                </figure>
+                            }
+                        </div>
+                    }
+                    @foreach (var r in Model.Reviews)
+                    {
+                        <div class="review">
+                            <div class="review__head">
+                                <b>@r.Username</b>
+                                <span class="stars stars--s" style="--rate:@r.Rating" aria-label="Оценка @r.Rating из 5">★★★★★</span>
+                                <a class="faint" href="@Url.Action("Details", "Meeting", new { id = r.MeetingId })#memories">@r.MeetingTitle</a>
+                            </div>
+                            <p>@r.Text</p>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+
+        <section aria-labelledby="h-posts">
+            <div class="section-head"><h2 id="h-posts">Публикации</h2></div>
+            <div class="stack">
+                @foreach (var p in Model.Posts) { <partial name="_PostNote" model="p" /> }
+                @if (Model.Posts.Count == 0) { <p class="dim">Организаторы пока ничего не опубликовали.</p> }
+            </div>
+        </section>
+    </div>
+
+    <aside class="stack">
+        <h2>Ближайшие встречи</h2>
+        @foreach (var m in Model.Upcoming) { <partial name="_TicketCard" model="m" /> }
+        @if (Model.Upcoming.Count == 0) { <p class="dim">Новых встреч пока нет.</p> }
+    </aside>
+</div>
+
+<section aria-labelledby="h-related">
+    <div class="section-head"><h2 id="h-related">Похожие сообщества</h2></div>
+    <div class="grid grid--3">
+        @foreach (var r in Model.Related) { <partial name="_CommunityCard" model="r" /> }
+    </div>
+</section>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр фотографии">
+    <div class="win">
+        <div class="win__bar">Просмотр: @c.Name</div>
+        <div class="win__body grainy"><img src="data:," alt="" /></div>
+        <div class="lightbox__foot">
+            <button class="btn btn--s" type="button" data-lb-prev aria-label="Предыдущее фото">←</button>
+            <span class="dim"><span data-lb-caption></span> <span class="pixel faint" data-lb-count></span></span>
+            <span class="row">
+                <button class="btn btn--s" type="button" data-lb-next aria-label="Следующее фото">→</button>
+                <button class="btn btn--s btn--pink" type="button" data-lb-close>Закрыть</button>
+            </span>
+        </div>
+    </div>
+</div>

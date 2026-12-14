@@ -1,0 +1,54 @@
+@model SettingsViewModel
+@{ ViewData["Title"] = "Пароль и аккаунт"; }
+<header>
+    <h1 class="page-title">Пароль и аккаунт</h1>
+    <p class="lede">@Model.User.Username · <a asp-controller="Cabinet" asp-action="Index">вернуться в личный кабинет</a></p>
+</header>
+
+<div class="settings">
+    <section class="win win--peri" aria-labelledby="h-pass">
+        <div class="win__bar" id="h-pass">Смена пароля</div>
+        <div class="win__body">
+            <form asp-action="ChangePassword" method="post" class="stack" data-validate novalidate>
+                <div class="field"><label asp-for="Password.CurrentPassword"></label><input asp-for="Password.CurrentPassword" autocomplete="current-password" /><span asp-validation-for="Password.CurrentPassword"></span></div>
+                <div class="field"><label asp-for="Password.NewPassword"></label><input asp-for="Password.NewPassword" autocomplete="new-password" /><span asp-validation-for="Password.NewPassword"></span></div>
+                <div class="field"><label asp-for="Password.ConfirmPassword"></label><input asp-for="Password.ConfirmPassword" autocomplete="new-password" /><span asp-validation-for="Password.ConfirmPassword"></span></div>
+                <button class="btn btn--pink" type="submit">Сменить пароль</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="win win--ice" aria-labelledby="h-code">
+        <div class="win__bar" id="h-code">Код восстановления</div>
+        <div class="win__body stack">
+            @if (Model.NewRecoveryCode is string code)
+            {
+                <div class="codebox" role="status">
+                    <span class="pixel">Ваш новый код:</span>
+                    <b class="codebox__code">@code</b>
+                    <span class="dim">Запишите его сейчас: больше он не покажется. С ним можно задать новый пароль, если забудете старый.</span>
+                </div>
+            }
+            <p class="dim">
+                Если забудете пароль, на странице входа нажмите «Восстановите по коду» и введите этот код.
+                @(Model.HasRecoveryCode ? "Код уже создан. Новый код заменит старый." : "Кода пока нет — создайте его.")
+            </p>
+            <form asp-action="RecoveryCode" method="post">
+                <button class="btn btn--ice" type="submit">@(Model.HasRecoveryCode ? "Создать новый код" : "Создать код")</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="win win--pink" aria-labelledby="h-del">
+        <div class="win__bar" id="h-del">Удаление аккаунта</div>
+        <div class="win__body">
+            <form asp-action="Delete" method="post" class="stack" data-validate novalidate
+                  data-confirm="Удалить аккаунт? Записи на будущие встречи отменятся. Восстановить аккаунт можно в течение @Meetings.Models.User.RestoreDays дней.">
+                <p class="dim">Аккаунт скроется с сайта, записи на будущие встречи отменятся. В течение @Meetings.Models.User.RestoreDays дней его можно восстановить: просто войдите с тем же логином и паролем.</p>
+                <div class="field"><label asp-for="Delete.Password"></label><input asp-for="Delete.Password" autocomplete="current-password" /><span asp-validation-for="Delete.Password"></span></div>
+                <button class="btn btn--danger" type="submit">Удалить аккаунт</button>
+            </form>
+        </div>
+    </section>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

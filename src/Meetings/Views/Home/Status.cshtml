@@ -1,0 +1,23 @@
+@model int
+@{
+    var (title, text, icon) = Model switch
+    {
+        404 => ("Файл не найден", "Этой страницы нет. Возможно, её никогда и не было.", "?"),
+        403 => ("Доступ запрещён", "Этот раздел открыт только организаторам или владельцу записи.", "⚠"),
+        429 => ("Слишком много попыток", "Подождите минуту и попробуйте снова.", "♥"),
+        _ => ("Системная ошибка", "Что-то сломалось на нашей стороне. Мы уже смотрим на это грустными глазами.", "!"),
+    };
+    ViewData["Title"] = title;
+}
+<div class="auth win win--pink">
+    <div class="win__bar">@title</div>
+    <div class="win__body dialog">
+        <span class="dialog__icon" aria-hidden="true">@icon</span>
+        <div><p>@text</p><p class="faint pixel">Код ошибки: @Model</p></div>
+        <div class="dialog__actions">
+            <a class="btn btn--s btn--ghost" asp-controller="Calendar" asp-action="Index">Календарь</a>
+            <a class="btn btn--s" asp-controller="Community" asp-action="Index">Сообщества</a>
+            <a class="btn btn--s btn--pink" asp-controller="Home" asp-action="Index">На главную</a>
+        </div>
+    </div>
+</div>

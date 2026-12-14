@@ -1,0 +1,15 @@
+@model Meeting
+@{ var c = Categories.Find(Model.Category); }
+<div class="cardbox cardbox--ticket reveal">
+    <a class="ticket" style="--cat:@c.Color" asp-controller="Meeting" asp-action="Details" asp-route-id="@Model.Id">
+        <span class="ticket__stub">
+            <span class="ticket__day">@Model.EventDate.ToString("dd")</span>
+            <span class="ticket__mon">@Model.EventDate.ToString("MMM")</span>
+        </span>
+        <span class="ticket__main">
+            <h3>@Model.Title</h3>
+            <span class="faint">@Model.EventDate.ToString("HH:mm"), @Model.Location</span>
+        </span>
+    </a>
+    <partial name="_CardActions" model="Model" />
+</div>

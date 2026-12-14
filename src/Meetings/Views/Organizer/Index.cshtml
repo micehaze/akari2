@@ -1,0 +1,13 @@
+@model DashboardViewModel
+@{ ViewData["Title"] = "Панель организатора"; }
+<header class="stack">
+    <h1 class="page-title">Панель организатора</h1>
+    <partial name="_Tabs" />
+</header>
+<section class="stats" aria-label="Статистика">
+    <div class="stat"><b>@Model.EventCount</b><span class="dim">мероприятий создано</span></div>
+    <div class="stat"><b>@Model.ParticipantCount</b><span class="dim">записей участников</span></div>
+    <div class="stat"><b>@Model.PostCount</b><span class="dim">постов опубликовано</span></div>
+</section>
+<section class="win win--peri"><div class="win__bar">Последние мероприятия</div><div class="win__body"><partial name="_EventsTable" model="Model.Events" /></div></section>
+<section class="win win--ice"><div class="win__bar">Последние публикации</div><div class="win__body"><partial name="_PostsTable" model="Model.Posts" /></div></section>

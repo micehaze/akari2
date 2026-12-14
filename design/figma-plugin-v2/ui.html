@@ -1,0 +1,47 @@
+<style>
+  body { font: 13px/1.45 Inter, system-ui, sans-serif; margin: 16px; color: #1b1630; }
+  h1 { font-size: 15px; margin: 0 0 8px; }
+  p { margin: 0 0 10px; }
+  label.pick { display: block; padding: 12px; border: 2px dashed #8f8cff; border-radius: 10px; text-align: center; cursor: pointer; background: #f4f3ff; font-weight: 600; }
+  label.pick input { display: none; }
+  .bar { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin: 12px 0 6px; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff5fa8, #8f8cff); }
+  #log { min-height: 36px; }
+  .err { color: #c81e1e; }
+  button { margin-top: 8px; padding: 8px 14px; border: 0; border-radius: 8px; background: #5450e0; color: #fff; font-weight: 600; cursor: pointer; }
+</style>
+<h1>AKARI — прототип v2</h1>
+<p>Выберите папку <b>screens</b> из архива плагина. Плагин построит 55 экранов (компьютер и телефон) со всеми переходами.</p>
+<label class="pick">Выбрать папку screens<input id="dir" type="file" webkitdirectory directory multiple accept="image/jpeg"></label>
+<p style="margin-top:6px;color:#666">Не открывается выбор папки? Откройте папку screens и выделите все файлы (Ctrl+A).</p>
+<input id="files" type="file" multiple accept="image/jpeg" style="font-size:12px">
+<div class="bar"><i id="bar"></i></div>
+<div id="log">Ожидаю файлы…</div>
+<script>
+  let keys = null, queue = [], files = {}, sent = 0, waiting = null;
+  const log = (t, err) => { const el = document.getElementById('log'); el.textContent = t; el.className = err ? 'err' : ''; };
+  parent.postMessage({ pluginMessage: { type: 'need' } }, '*');
+  onmessage = async e => {
+    const m = e.data.pluginMessage; if (!m) return;
+    if (m.type === 'need') keys = m.keys;
+    if (m.type === 'ack' && waiting) { const w = waiting; waiting = null; w(); }
+    if (m.type === 'done') { log(`Готово: ${m.screens} экранов, ${m.links} переходов. Нажмите Present (▶) и выберите «AKARI v2 · компьютер» или «AKARI v2 · телефон».`); document.getElementById('bar').style.width = '100%'; }
+    if (m.type === 'error') log('Ошибка: ' + m.text, true);
+  };
+  async function start(list) {
+    for (const f of list) files[f.name.replace(/\.jpe?g$/i, '')] = f;
+    const missing = keys.filter(k => !files[k]);
+    if (missing.length) return log(`Не хватает ${missing.length} файлов, например ${missing[0]}.jpg. Выберите папку screens целиком.`, true);
+    for (const k of keys) {
+      const bytes = new Uint8Array(await files[k].arrayBuffer());
+      await new Promise(r => { waiting = r; parent.postMessage({ pluginMessage: { type: 'img', key: k, bytes } }, '*'); });
+      sent++;
+      document.getElementById('bar').style.width = Math.round(sent / keys.length * 90) + '%';
+      log(`Загружаю снимки: ${sent} из ${keys.length}`);
+    }
+    log('Строю экраны и переходы… это займёт до минуты.');
+    parent.postMessage({ pluginMessage: { type: 'build' } }, '*');
+  }
+  document.getElementById('dir').onchange = e => start([...e.target.files]);
+  document.getElementById('files').onchange = e => start([...e.target.files]);
+</script>
