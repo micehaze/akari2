@@ -1,10 +1,11 @@
-bin/
-obj/
+# OS and editor files
+.DS_Store
+Thumbs.db
 .vs/
-*.user
-src/Meetings/wwwroot/uploads/*
-!src/Meetings/wwwroot/uploads/.gitkeep
-src/Meetings/App_Data/keys/*.xml
-src/Meetings/appsettings.Production.json
-src/Meetings/App_Data/mail/
-TestResults/
+.vscode/
+*.swp
+
+# Local tooling
+node_modules/
+__pycache__/
+*.log
